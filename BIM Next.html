@@ -99,12 +99,25 @@ table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:3px 4px;b
 #dview svg{width:100%;height:100%;display:block;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}#doc.slim #dview svg{box-shadow:none}
 #dview svg text{user-select:none}
 @media (max-width:900px){#work{--pbw:0px}#work #pb{display:none}#work{grid-template-columns:0 minmax(0,1fr) 230px}#ttl{display:none}}
+
+/* Panel ustawień */
+#settingsModal{position:fixed;inset:0;z-index:1000;background:#0008;display:none;align-items:center;justify-content:center;padding:16px}
+#settingsModal.open{display:flex}
+#settingsPanel{width:min(560px,96vw);max-height:88vh;overflow:auto;background:var(--p);color:var(--tx);border:1px solid var(--ln);border-radius:9px;box-shadow:0 16px 50px #0006;padding:18px}
+#settingsPanel h2{font-size:18px;margin:0 0 12px}
+#settingsTabs{display:flex;gap:5px;border-bottom:1px solid var(--ln);margin-bottom:14px;flex-wrap:wrap}
+#settingsTabs button.active{background:var(--ac);color:#fff;border-color:var(--ac)}
+.stab{display:none}.stab.active{display:block}
+.srow{display:grid;grid-template-columns:1fr minmax(130px,190px);align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln)}
+.srow input[type=color]{height:32px;padding:2px}.srow select{width:100%}
+.sactions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#settingsPanel .hint{color:var(--mu);font-size:11.5px;margin:8px 0}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h9a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 6l5 5-5 5"/><path d="M20 11h-9a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol><symbol id="i-select" viewBox="0 0 24 24"><path d="M6 3l12 9-5.5 1.5L10 19z"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10"/><path d="M3 12h18M8 7v5M14 12v5M18 7v5"/></symbol><symbol id="i-column" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-beam" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18M7 8v8M17 8v8"/></symbol><symbol id="i-steel" viewBox="0 0 24 24"><path d="M6 5h12M6 19h12M12 5v14"/></symbol><symbol id="i-slab" viewBox="0 0 24 24"><path d="M3 15l5-8h13l-5 8zM3 15v3h13v-3"/></symbol><symbol id="i-roof" viewBox="0 0 24 24"><path d="M3 13l9-8 9 8M6 11v8h12v-8"/></symbol><symbol id="i-rafter" viewBox="0 0 24 24"><path d="M4 20L12 6l8 14M8 14h8"/></symbol><symbol id="i-posts" viewBox="0 0 24 24"><path d="M5 20V6M12 20V6M19 20V6M3 8h18"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16"/><path d="M12 4v16M5 12h14"/></symbol><symbol id="i-door" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18"/><path d="M6 21a12 12 0 0 1 12-12"/></symbol><symbol id="i-room" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8 11h8M8 15h5"/></symbol><symbol id="i-dim" viewBox="0 0 24 24"><path d="M4 7v10M20 7v10M4 12h16M7 10l-3 2 3 2M17 10l3 2-3 2"/></symbol><symbol id="i-ann" viewBox="0 0 24 24"><path d="M4 5h12l4 4v10H4z"/><path d="M8 11h8M8 15h5"/></symbol><symbol id="i-secline" viewBox="0 0 24 24"><path d="M2 12h6M11 12h2M16 12h6"/><path d="M5 12V5M19 12V5"/><path d="M3 7l2-3 2 3M17 7l2-3 2 3"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol><symbol id="i-plan" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 12h8V4M12 20v-4"/></symbol><symbol id="i-section" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14"/><path d="M4 15h16M9 5v10"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12"/><path d="M4 16V4h12"/></symbol><symbol id="i-perf" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></symbol><symbol id="i-editp" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol><symbol id="i-style" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h7"/></symbol><symbol id="i-symbol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><rect x="6" y="8" width="6" height="5"/><path d="M14 9h4M14 13h4"/></symbol><symbol id="i-tmpl" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 9h16M9 9v11"/></symbol><symbol id="i-props" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-typep" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M3 15h18M9 5v14"/></symbol><symbol id="i-proj" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16"/></symbol></defs></svg>
 <div id="app">
 <div id="titlebar">
 <button id="homeb" title="Widok 3D" ><svg class="ic" width="18" height="18"><use href="#i-home"/></svg></button><button id="filem" title="Plik" ><svg class="ic" width="18" height="18"><use href="#i-open"/></svg><span style="margin-left:6px;font-size:13px">Plik</span></button><button id="saveb" title="Kopiuj JSON projektu" ><svg class="ic" width="18" height="18"><use href="#i-save"/></svg></button><span class="tsep"></span><button id="undo" title="Cofnij (Ctrl+Z)" ><svg class="ic" width="18" height="18"><use href="#i-undo"/></svg></button><button id="redo" title="Ponów (Ctrl+Y)" ><svg class="ic" width="18" height="18"><use href="#i-redo"/></svg></button>
-<div id="ttl">Projekt</div><span class="grow"></span><button id="themeb" title="Motyw jasny / ciemny" ><svg class="ic" width="18" height="18"><use href="#i-theme"/></svg></button>
+<div id="ttl">Projekt</div><span class="grow"></span><button id="settingsb" title="Ustawienia programu" aria-label="Ustawienia">⚙ Ustawienia</button><button id="themeb" title="Motyw jasny / ciemny" ><svg class="ic" width="18" height="18"><use href="#i-theme"/></svg></button>
 <div id="filemenu" hidden><button id="demo">Nowy: dom przykładowy</button><button id="clr">Wyczyść projekt</button><button id="copy">Kopiuj JSON projektu</button><button id="perf">Test wydajności</button></div>
 </div>
 <nav id="rtabs"><button data-rt="arch" class=on>Architektura</button><button data-rt="konstr">Konstrukcja</button><button data-rt="dane">Dane</button><button data-rt="wstaw">Wstaw</button><button data-rt="adn">Adnotuj</button><button data-rt="widok">Widok</button><button data-rt="zarz">Zarządzaj</button><button data-rt="mod">Modyfikuj</button><button class="ctx" id="rt-ctx" data-rt="ctx" hidden></button></nav>
@@ -391,15 +404,15 @@ function pick(e){ RC.setFromCamera(ndc(e),cam); const sp=RC.intersectObjects(ag.
  const hit=RC.intersectObjects([...cache.values()].map(c=>c.g),true).find(h=>true); if(!hit){sel=null;refresh();return}
  let o=hit.object; while(o&&!o.userData.id)o=o.parent; sel=o?o.userData.id:null; refresh(); }
 let drag=null; const cv=R.domElement; cv.oncontextmenu=e=>e.preventDefault();
-cv.onpointerdown=e=>{ if(PM&&e.button===0){pmDown(e);return} if(e.button===2||e.button===1){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)} else if(e.button===0){ if(tool==="select")selDown(e); else if(view!=="sec")click(e); else $("#hud").textContent="W przekroju można zaznaczać; rysuj w rzucie lub 3D."} };
+cv.onpointerdown=e=>{ if(PM&&e.button===0){pmDown(e);return} const btn=["left","middle","right"][e.button===0?0:e.button===1?1:2]; const pan=view==="3d"?SETTINGS.pan3d:SETTINGS.pan2d; const orbit=view==="3d"&&SETTINGS.orbit3d===btn; if(pan===btn||orbit){drag={x:e.clientX,y:e.clientY,mode:orbit?"orbit":"pan"};cv.setPointerCapture(e.pointerId);return} if(e.button===2||e.button===1){drag={x:e.clientX,y:e.clientY,mode:"pan"};cv.setPointerCapture(e.pointerId)} else if(e.button===0){if(tool==="select")selDown(e);else if(view!=="sec")click(e);else $("#hud").textContent="W przekroju można zaznaczać; rysuj w rzucie lub 3D."} };
 cv.onpointerup=()=>{ if(PM)pmUp(); drag=null; const m=mv&&mv.m; mv=null; if(m)commit()};
 cv.onpointermove=e=>{ if(!drag&&view!=="sec"&&!PM){const q0=ground(e,0,true); if(q0)crd(q0)} if(PM&&!drag){pmMove(e);return} if(mv){moveDrag(e);return} if(drag){ const dx=e.clientX-drag.x,dy=e.clientY-drag.y; drag={x:e.clientX,y:e.clientY};
-   if(view==="3d"&&!e.shiftKey){V.az-=dx*.007;V.el=Math.max(-1.4,Math.min(1.5,V.el+dy*.007))}
+   if(view==="3d"&&drag.mode==="orbit"&&!e.shiftKey){V.az-=dx*.007;V.el=Math.max(-1.4,Math.min(1.5,V.el+dy*.007))}
    else{ const k=(view==="3d"?V.d*.0009:V.ext*2/cv.clientHeight); if(view==="3d"){const s=Math.sin(V.az),c=Math.cos(V.az);V.t.x-=(dx*c)*k;V.t.y-=(dx*s)*k;V.t.z+=dy*k}
     else{V.t.x-=dx*k;if(view==="plan")V.t.y+=dy*k;else V.t.z+=dy*k} }
    place(); return }
  if(tool!=="select"&&view!=="sec"){cur=ground(e);if(cur)crd(cur);drawPrev()} };
-cv.onwheel=e=>{e.preventDefault();const f=Math.exp(e.deltaY*.001);V.d*=f;V.ext*=f;place()};
+cv.onwheel=e=>{e.preventDefault();const f=Math.exp(e.deltaY*.001*(SETTINGS.zoom==="reverse"?-1:1));V.d*=f;V.ext*=f;place()};
 cv.ondblclick=e=>{ if(PM){pmDbl(e);return} { const w=sel&&EL(sel); if(tool==="select"&&w&&w.type==="wall"&&pickEl(e)===w.id){ enterProfile(w); return } } if(tool==="wall"){pend=[];drawPrev();return} if(TY()[tool]&&TY()[tool].chain){finish();return}
  const el=sel&&EL(sel); if(tool!=="select"||!el||view==="sec"||!(TY()[el.type].kind==="poly"||TY()[el.type].chain))return;      // wielokąt: dodaj/usuń wierzchołek
  RC.setFromCamera(ndc(e),cam); const hh=RC.intersectObjects(hg.children)[0], g=el.guide;
@@ -407,9 +420,7 @@ cv.ondblclick=e=>{ if(PM){pmDbl(e);return} { const w=sel&&EL(sel); if(tool==="se
  const p=ground(e,0,true); if(!p)return; let bi=-1,bd=view==="3d"?500:V.ext/20;
  g.forEach((a,i)=>{ if(TY()[el.type].chain&&i===g.length-1)return; const b=g[(i+1)%g.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1]); if(d<bd){bd=d;bi=i}});
  if(bi>=0){g.splice(bi+1,0,[Math.round(p[0]/100)*100,Math.round(p[1]/100)*100]);commit()} };
-addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT")return; if(PM&&pmKey(e))return; if(e.key==="Enter")finish(); if(e.key==="Escape"){pend=[];tool="select";tools();drawPrev();hud();docRender()}
- if((e.key==="Delete"||e.key==="Backspace")&&sel){S.elements=S.elements.filter(x=>x.id!==sel&&x.host!==sel&&x.on!==sel);sel=null;commit()}
- if(e.ctrlKey&&e.key==="z"){e.preventDefault();restore(hi-1)} if(e.ctrlKey&&e.key==="y")restore(hi+1) });
+addEventListener("keydown",e=>{if($("#settingsModal")?.classList.contains("open"))return;if(["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName))return;if(PM&&pmKey(e))return;if(shortcutMatches(e,SETTINGS.keys.finish))finish();if(shortcutMatches(e,SETTINGS.keys.cancel)){pend=[];tool="select";tools();drawPrev();hud();docRender()}if(shortcutMatches(e,SETTINGS.keys.del)&&sel){S.elements=S.elements.filter(x=>x.id!==sel&&x.host!==sel&&x.on!==sel);sel=null;commit()}if(shortcutMatches(e,SETTINGS.keys.undo)){e.preventDefault();restore(hi-1)}if(shortcutMatches(e,SETTINGS.keys.redo)){e.preventDefault();restore(hi+1)}});
 addEventListener("resize",place);
 
 /* ========== 8. PANELE: narzędzia, właściwości (instancja + typ), zestawienie ========== */
@@ -1083,7 +1094,40 @@ $("#lbl").onclick=e=>{showLbl=!showLbl;e.target.classList.toggle("on",showLbl);a
 $("#undo").onclick=()=>restore(hi-1); $("#redo").onclick=()=>restore(hi+1); $("#demo").onclick=demo;
 $("#clr").onclick=()=>{S={n:0,types:DEFAULT_TYPES(),elements:[]};sel=null;commit()};
 $("#copy").onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(S,null,1));$("#hud").textContent="Skopiowano JSON dokumentu."}catch(e){$("#hud").textContent="Schowek niedostępny."}};
-(function init(){ let saved=null; try{saved=localStorage.getItem("bim-next")}catch(e){}
+
+/* Ustawienia programu — niezależne od zapisu projektu */
+const SETTINGS_DEFAULTS={theme:"system",accent:"#1f5fd6",surface:"#ffffff",pan2d:"middle",pan3d:"middle",orbit3d:"left",zoom:"normal",keys:{undo:"Ctrl+z",redo:"Ctrl+y",del:"Delete",cancel:"Escape",finish:"Enter"}};
+let SETTINGS=JSON.parse(JSON.stringify(SETTINGS_DEFAULTS));
+function saveSettings(){try{localStorage.setItem("bim-settings",JSON.stringify(SETTINGS))}catch(e){}}
+function applySettings(){
+ const root=document.documentElement;
+ if(SETTINGS.theme==="system")root.removeAttribute("data-theme");else root.dataset.theme=SETTINGS.theme;
+ root.style.setProperty("--ac",SETTINGS.accent);
+ root.style.setProperty("--p",SETTINGS.surface);
+ root.style.setProperty("--bg",SETTINGS.theme==="dark"?"#1b1d21":"#f4f4f4");
+}
+function keyLabel(e){const a=[];if(e.ctrlKey||e.metaKey)a.push("Ctrl");if(e.altKey)a.push("Alt");if(e.shiftKey)a.push("Shift");let k=e.key;if(k===" ")k="Space";else if(k.length===1)k=k.toLowerCase();a.push(k);return a.join("+")}
+function shortcutMatches(e,v){return keyLabel(e).toLowerCase()===String(v||"").toLowerCase()}
+function initSettingsUI(){
+ try{const saved=JSON.parse(localStorage.getItem("bim-settings")||"null");if(saved)SETTINGS={...SETTINGS_DEFAULTS,...saved,keys:{...SETTINGS_DEFAULTS.keys,...saved.keys}}}catch(e){}
+ const html='<div id="settingsModal" role="dialog" aria-modal="true" aria-label="Ustawienia"><section id="settingsPanel"><h2>Ustawienia programu</h2><nav id="settingsTabs"><button type="button" data-tab="ui" class="active">Interfejs</button><button type="button" data-tab="mouse">Sterowanie</button><button type="button" data-tab="keys">Skróty klawiszowe</button></nav><div class="stab active" data-page="ui"><div class="srow"><label for="stTheme">Motyw interfejsu</label><select id="stTheme"><option value="system">Systemowy</option><option value="light">Jasny</option><option value="dark">Ciemny</option></select></div><div class="srow"><label for="stAccent">Kolor akcentu</label><input id="stAccent" type="color"></div><div class="srow"><label for="stSurface">Kolor paneli</label><input id="stSurface" type="color"></div><p class="hint">Ustawienia są zapisywane lokalnie w tej przeglądarce.</p></div><div class="stab" data-page="mouse"><div class="srow"><label for="stPan2">Przesuwanie w widoku 2D</label><select id="stPan2"><option value="middle">Środkowy przycisk</option><option value="right">Prawy przycisk</option><option value="left">Lewy przycisk</option></select></div><div class="srow"><label for="stPan3">Przesuwanie w widoku 3D</label><select id="stPan3"><option value="middle">Środkowy przycisk</option><option value="right">Prawy przycisk</option><option value="left">Lewy przycisk</option></select></div><div class="srow"><label for="stOrbit">Obracanie widoku 3D</label><select id="stOrbit"><option value="left">Lewy przycisk</option><option value="middle">Środkowy przycisk</option><option value="right">Prawy przycisk</option></select></div><div class="srow"><label for="stZoom">Kierunek kółka myszy</label><select id="stZoom"><option value="normal">Standardowy</option><option value="reverse">Odwrócony</option></select></div><p class="hint">Wybierz przyciski myszy niezależnie dla nawigacji 2D i 3D.</p></div><div class="stab" data-page="keys"><div id="keyFields"></div><p class="hint">Kliknij pole i naciśnij kombinację klawiszy, aby ją przypisać.</p></div><div class="sactions"><button type="button" id="stReset">Przywróć domyślne</button><button type="button" id="stClose" class="on">Zamknij</button></div></section></div>';
+ document.body.insertAdjacentHTML("beforeend",html);
+ const modal=$("#settingsModal"),fields={stTheme:"theme",stAccent:"accent",stSurface:"surface",stPan2:"pan2d",stPan3:"pan3d",stOrbit:"orbit3d",stZoom:"zoom"};
+ const labels={undo:"Cofnij",redo:"Ponów",del:"Usuń zaznaczony element",cancel:"Anuluj bieżącą czynność",finish:"Zakończ rysowanie"};
+ const keyFields=$("#keyFields");
+ Object.entries(labels).forEach(([k,label])=>{keyFields.insertAdjacentHTML("beforeend",'<div class="srow"><label>'+label+'</label><input type="text" readonly data-key="'+k+'" aria-label="'+label+'"></div>')});
+ function sync(){Object.entries(fields).forEach(([id,k])=>$("#"+id).value=SETTINGS[k]);keyFields.querySelectorAll("[data-key]").forEach(el=>el.value=SETTINGS.keys[el.dataset.key])}
+ function update(){Object.entries(fields).forEach(([id,k])=>SETTINGS[k]=$("#"+id).value);applySettings();saveSettings()}
+ Object.keys(fields).forEach(id=>$("#"+id).addEventListener("change",update));
+ $("#settingsb").addEventListener("click",e=>{e.stopPropagation();sync();modal.classList.add("open")});
+ $("#stClose").addEventListener("click",()=>modal.classList.remove("open"));
+ modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
+ $("#settingsTabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;$("#settingsTabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));modal.querySelectorAll(".stab").forEach(x=>x.classList.toggle("active",x.dataset.page===b.dataset.tab))});
+ keyFields.addEventListener("keydown",e=>{const el=e.target.closest("[data-key]");if(!el)return;e.preventDefault();e.stopPropagation();SETTINGS.keys[el.dataset.key]=keyLabel(e);el.value=SETTINGS.keys[el.dataset.key];saveSettings()});
+ $("#stReset").addEventListener("click",()=>{SETTINGS=JSON.parse(JSON.stringify(SETTINGS_DEFAULTS));sync();applySettings();saveSettings()});
+ applySettings();sync();
+}
+(function init(){ initSettingsUI(); let saved=null; try{saved=localStorage.getItem("bim-next")}catch(e){}
  if(saved){try{S=JSON.parse(saved);hist=[saved];hi=0;refresh()}catch(e){demo()}} else demo();
  tools(); hud(); setView("3d"); try{const sv=JSON.parse(localStorage.getItem('bim-perf')||'null'); if(sv&&sv.length)showPerf(sv,'Zapisany wynik poprzedniego testu (jeśli strona się zawiesiła, to ostatni ukończony rozmiar).')}catch(e){} (function loop(){ if(dirty){draw();dirty=false} requestAnimationFrame(loop) })(); })();
 </script></body></html>
