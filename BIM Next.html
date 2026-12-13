@@ -27,6 +27,7 @@ select{width:auto}
 #filemenu{position:absolute;top:34px;left:44px;z-index:30;background:var(--p);color:var(--tx);border:1px solid var(--ln);box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;flex-direction:column;min-width:200px;padding:4px}
 #filemenu[hidden]{display:none}
 #filemenu button{background:transparent;color:var(--tx);border:0;text-align:left;padding:7px 10px;border-radius:3px}#filemenu button:hover{background:var(--hov)}
+#cadContextMenu button:focus{outline:2px solid var(--ac)}
 /* karty wstążki */
 #rtabs{background:var(--p);border-bottom:1px solid var(--ln);display:flex;align-items:center;padding:0 8px;gap:1px;overflow-x:auto}
 #rtabs button{border:0;border-radius:0;background:transparent;padding:6px 13px;height:100%;font-size:13px}
@@ -434,8 +435,18 @@ function cadStartBox(e){const r=cv.getBoundingClientRect(),el=document.createEle
 function cadUpdateBox(e){if(!selectBox)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,l=Math.min(x,selectBox.x),t=Math.min(y,selectBox.y),w=Math.abs(x-selectBox.x),h=Math.abs(y-selectBox.y),moved=Math.hypot(e.clientX-selectBox.startX,e.clientY-selectBox.startY)>4;Object.assign(selectBox.el.style,{display:moved?"block":"none",left:l+"px",top:t+"px",width:w+"px",height:h+"px",borderStyle:x>=selectBox.x?"solid":"dashed",borderColor:x>=selectBox.x?"#2878df":"#16a36a",background:x>=selectBox.x?"#2878df22":"#16a36a22"});selectBox.moved=moved}
 function cadEndBox(e){if(!selectBox)return;const r=cv.getBoundingClientRect(),a={x:selectBox.x,y:selectBox.y},b={x:e.clientX-r.left,y:e.clientY-r.top},moved=selectBox.moved,mode=selectBox.mode;selectBox.el.remove();selectBox=null;if(moved)cadBoxSelect(a,b,mode);else if(mode==="replace")setSelection([])}
 function pick(e){const id=cadHitId(e);selectedIds=id===null?new Set():new Set([id]);sel=id;refresh()}
-let drag=null; const cv=R.domElement; cv.oncontextmenu=e=>e.preventDefault();
-cv.onpointerdown=e=>{ if(PM&&e.button===0){pmDown(e);return} const btn=["left","middle","right"][e.button===0?0:e.button===1?1:2]; const pan=view==="3d"?SETTINGS.pan3d:SETTINGS.pan2d; const orbit=view==="3d"&&SETTINGS.orbit3d===btn; if(pan===btn||orbit){drag={x:e.clientX,y:e.clientY,mode:orbit?"orbit":"pan"};cv.setPointerCapture(e.pointerId);return} if(e.button===2||e.button===1){drag={x:e.clientX,y:e.clientY,mode:"pan"};cv.setPointerCapture(e.pointerId)} else if(e.button===0){if(tool==="select")selDown(e);else if(view!=="sec")click(e);else $("#hud").textContent="W przekroju można zaznaczać; rysuj w rzucie lub 3D."} };
+let drag=null; const cv=R.domElement;
+function closeCadContext(){const m=document.getElementById("cadContextMenu");if(m)m.remove()}
+function showCadContext(e){
+ closeCadContext();const id=cadHitId(e);if(id!==null&&!selectedIds.has(id))setSelection([id],id);
+ const menu=document.createElement("div");menu.id="cadContextMenu";menu.style.cssText="position:fixed;z-index:10000;left:"+Math.min(e.clientX,innerWidth-190)+"px;top:"+Math.min(e.clientY,innerHeight-110)+"px;min-width:176px;padding:5px;background:var(--p);color:var(--tx);border:1px solid var(--ln);box-shadow:0 5px 18px #0005;border-radius:5px;display:flex;flex-direction:column;gap:3px";
+ const add=(label,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="text-align:left;padding:8px 10px;border:0;border-radius:3px;background:transparent;color:inherit;cursor:pointer";b.onmouseenter=()=>b.style.background="var(--hov)";b.onmouseleave=()=>b.style.background="transparent";b.onclick=()=>{closeCadContext();fn()};menu.appendChild(b)};
+ add("↔ Przesuń",()=>{rotateSelectionMode=false;if(rotateModeButton){rotateModeButton.classList.remove("on");rotateModeButton.textContent="↻ Obróć"}$("#hud").textContent="Przeciągnij zaznaczony obiekt, aby go przesunąć."});
+ add("↻ Obróć",()=>{rotateSelectionMode=true;if(rotateModeButton){rotateModeButton.classList.add("on");rotateModeButton.textContent="↻ Obracanie: WŁ."}$("#hud").textContent="Przeciągnij zaznaczony obiekt, aby go obracać."});
+ document.body.appendChild(menu);const dismiss=ev=>{if(!menu.contains(ev.target)){closeCadContext();document.removeEventListener("pointerdown",dismiss,true)}};setTimeout(()=>document.addEventListener("pointerdown",dismiss,true),0);
+}
+cv.oncontextmenu=e=>{e.preventDefault();if(!PM&&view!=="sec")showCadContext(e)};
+cv.onpointerdown=e=>{ if(PM&&e.button===0){pmDown(e);return} const btn=["left","middle","right"][e.button===0?0:e.button===1?1:2]; const pan=view==="3d"?SETTINGS.pan3d:SETTINGS.pan2d; const orbit=view==="3d"&&(SETTINGS.orbit3d===btn||(e.button===0&&e.altKey)); if(pan===btn||orbit){drag={x:e.clientX,y:e.clientY,mode:orbit?"orbit":"pan"};cv.setPointerCapture(e.pointerId);return} if(e.button===2)return; if(e.button===1){drag={x:e.clientX,y:e.clientY,mode:"pan"};cv.setPointerCapture(e.pointerId)} else if(e.button===0){if(tool==="select")selDown(e);else if(view!=="sec")click(e);else $("#hud").textContent="W przekroju można zaznaczać; rysuj w rzucie lub 3D."} };
 cv.onpointerup=e=>{if(selectBox){cadEndBox(e);return} if(PM)pmUp(); drag=null; const m=mv&&mv.m; mv=null; if(m)commit()};
 cv.onpointermove=e=>{if(selectBox){cadUpdateBox(e);return} if(mv&&(mv.k==="cadgroupmove"||mv.k==="cadrotate")){cadTransformMove(e);return} if(!drag&&view!=="sec"&&!PM){const q0=ground(e,0,true); if(q0)crd(q0)} if(PM&&!drag){pmMove(e);return} if(mv){moveDrag(e);return} if(drag){ const dx=e.clientX-drag.x,dy=e.clientY-drag.y; drag={x:e.clientX,y:e.clientY};
    if(view==="3d"&&drag.mode==="orbit"&&!e.shiftKey){V.az-=dx*.007;V.el=Math.max(-1.4,Math.min(1.5,V.el+dy*.007))}
