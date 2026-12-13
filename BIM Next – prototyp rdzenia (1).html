@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIM Next – prototyp rdzenia</title>
+<style>
+:root{--bg:#f4f4f4;--p:#fff;--tx:#222;--mu:#6b6b6b;--ln:#d4d4d4;--ac:#1f5fd6;--tb:#2d3036;--tbt:#ececec;--hov:#eaf2fc;--rsel:#d4e4fa;--rselb:#8db8ee;--ctx:#1e7f3f;--sec:#f3f3f3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1d21;--p:#25282d;--tx:#e6e6e6;--mu:#9a9fa8;--ln:#393d44;--ac:#6b97ff;--tb:#15171a;--hov:#323842;--rsel:#34506f;--rselb:#5b86b8;--sec:#2c3036}}
+:root[data-theme="dark"]{--bg:#1b1d21;--p:#25282d;--tx:#e6e6e6;--mu:#9a9fa8;--ln:#393d44;--ac:#6b97ff;--tb:#15171a;--hov:#323842;--rsel:#34506f;--rselb:#5b86b8;--sec:#2c3036}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font:13px/1.35 "Segoe UI",system-ui,sans-serif}
+button{font:inherit;color:var(--tx);background:var(--p);border:1px solid var(--ln);border-radius:4px;padding:4px 9px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--ac)}button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--p);border:1px solid var(--ln);border-radius:3px;padding:3px 6px;width:100%}
+select{width:auto}
+.mu{color:var(--mu)}.small{font-size:11.5px}
+.ic{display:block;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#app{height:100%;display:grid;grid-template-rows:34px 31px 94px minmax(0,1fr) 26px}
+/* pasek tytułu */
+#titlebar{background:var(--tb);color:var(--tbt);display:flex;align-items:center;gap:2px;padding:0 8px;position:relative;min-width:0}
+#titlebar button{background:transparent;border:0;color:inherit;padding:5px 7px;border-radius:3px;display:flex;align-items:center}
+#titlebar button:hover{background:rgba(255,255,255,.14)}#titlebar button:disabled{opacity:.4}
+#titlebar .tsep{width:1px;height:18px;background:rgba(255,255,255,.22);margin:0 5px}
+#ttl{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 330px}
+#titlebar .grow{flex:1}
+#filemenu{position:absolute;top:34px;left:44px;z-index:30;background:var(--p);color:var(--tx);border:1px solid var(--ln);box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;flex-direction:column;min-width:200px;padding:4px}
+#filemenu[hidden]{display:none}
+#filemenu button{background:transparent;color:var(--tx);border:0;text-align:left;padding:7px 10px;border-radius:3px}#filemenu button:hover{background:var(--hov)}
+/* karty wstążki */
+#rtabs{background:var(--p);border-bottom:1px solid var(--ln);display:flex;align-items:center;padding:0 8px;gap:1px;overflow-x:auto}
+#rtabs button{border:0;border-radius:0;background:transparent;padding:6px 13px;height:100%;font-size:13px}
+#rtabs button:hover{background:var(--hov)}
+#rtabs button.on{box-shadow:inset 0 -2px var(--ac);font-weight:600;background:transparent;color:var(--tx)}
+#rtabs button.ctx{background:var(--ctx);color:#fff;border-radius:14px;height:23px;padding:0 14px;margin:0 4px;font-weight:600}
+#rtabs button.ctx:hover{background:var(--ctx);filter:brightness(1.1)}#rtabs button.ctx.on{box-shadow:0 0 0 2px var(--rselb)}
+#rtabs button[hidden]{display:none}
+#ribbon{background:var(--p);border-bottom:1px solid var(--ln);overflow-x:auto;overflow-y:hidden}
+.rp{display:none;height:100%;padding:3px 4px}.rp.on{display:flex}
+.rg{display:flex;flex-direction:column;border-right:1px solid var(--ln);padding:0 6px;min-width:0}
+.rg[hidden]{display:none}
+.rgb{display:flex;gap:2px;flex:1;align-items:flex-start}
+.rgt{text-align:center;font-size:11px;color:var(--mu);padding:2px 0 1px;white-space:nowrap}
+.rb{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:58px;max-width:84px;height:66px;padding:6px 4px 3px;border:1px solid transparent;border-radius:3px;background:transparent;font-size:11.5px;line-height:1.15;text-align:center;white-space:normal}
+.rb:hover{background:var(--hov);border-color:var(--ln)}
+.rb.on{background:var(--rsel);border-color:var(--rselb);color:var(--tx)}
+/* strefa robocza */
+#work{display:grid;grid-template-columns:var(--pbw,290px) minmax(0,1fr) var(--prw,300px);min-height:0}
+#work.nopb{--pbw:0px}#work.noprop{--prw:0px}
+#work.nopb #pb,#work.noprop #side{display:none}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;font-weight:600;border-bottom:1px solid var(--ln);background:var(--p)}
+.sh button{border:0;background:transparent;padding:2px 6px;color:var(--mu)}
+#pb{background:var(--p);border-right:1px solid var(--ln);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+#pbq{margin:8px;width:calc(100% - 16px)}
+#pbt{overflow:auto;flex:1;padding:0 6px 10px;font-size:13px}
+.pbh{padding:4px 4px;cursor:pointer;user-select:none;font-weight:500}.pbb{padding-left:14px}.pbn .pbn .pbh{font-weight:400}
+.pbi{padding:3px 8px;margin:1px 0;cursor:pointer;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbi:hover{background:var(--hov)}.pbi.on{background:var(--rsel);outline:1px solid var(--rselb)}
+#center{display:grid;grid-template-rows:33px 29px minmax(0,1fr) 30px;min-width:0;min-height:0;background:var(--bg)}
+#vtabs{display:flex;align-items:flex-end;gap:3px;padding:4px 6px 0;border-bottom:1px solid var(--ln);background:var(--bg);overflow-x:auto}
+.vt{padding:5px 12px;border-radius:5px 5px 0 0;background:var(--sec);border:1px solid var(--ln);border-bottom:0;cursor:pointer;white-space:nowrap;font-size:12.5px}
+.vt.on{background:var(--rsel);border-color:var(--rselb);font-weight:600}.vt .x{margin-left:8px;color:var(--mu)}.vt .x:hover{color:var(--tx)}
+#optbar{display:flex;align-items:center;gap:10px;padding:0 10px;background:var(--p);border-bottom:1px solid var(--ln);font-size:12.5px}
+#optbar .obl{border:1px solid var(--ln);padding:2px 10px;border-radius:3px;background:var(--sec)}
+#vp{position:relative;min-height:0;overflow:hidden;background:var(--bg)}
+#vp canvas{display:block;width:100%;height:100%}
+#vcb{display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--p);border-top:1px solid var(--ln);font-size:12.5px}
+#vcb select{padding:1px 4px}#vcb button{padding:2px 8px}#vcb .grow{flex:1}
+/* właściwości */
+#side{background:var(--p);border-left:1px solid var(--ln);overflow:auto;min-height:0}
+.tcard{display:flex;align-items:center;gap:10px;margin:8px;padding:6px 10px;border:1px solid var(--ln);border-radius:4px;background:var(--sec)}
+.tcard .tct{display:flex;flex-direction:column;flex:1;min-width:0}.tcard .tct span{color:var(--mu);font-size:12px}.tcard i{color:var(--mu);font-style:normal}
+.prow2{display:flex;justify-content:space-between;align-items:center;padding:0 10px 4px}
+.mini{padding:3px 9px;font-size:12px}.danger{color:#b3261e}
+.lstrip{display:flex;height:34px;margin:2px 10px;border:1px solid var(--ln)}.lstrip i{display:block;min-width:2px}
+#side .mu.small{padding:2px 10px 6px}
+.psec{border-top:1px solid var(--ln)}
+.ph{display:flex;justify-content:space-between;align-items:center;padding:5px 10px;background:var(--sec);cursor:pointer;font-weight:600;user-select:none}.ph i{font-style:normal;color:var(--mu)}
+.pb{padding:4px 10px 8px}
+.row{display:grid;grid-template-columns:108px minmax(0,1fr);gap:6px;align-items:center;margin:3px 0}
+.row label{color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rov{color:var(--mu)}
+#props>button,#props .pb button{margin:6px 10px 0 0}
+#schedbox{border-top:1px solid var(--ln)}#sched{padding:6px 10px}#sched[hidden]{display:none}
+#perfout{padding:6px 10px}
+table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:3px 4px;border-bottom:1px solid var(--ln);text-align:right}th:first-child,td:first-child{text-align:left}
+/* pasek stanu */
+#status{display:flex;align-items:center;gap:16px;padding:0 10px;background:var(--p);border-top:1px solid var(--ln);font-size:12px;color:var(--mu);min-width:0;white-space:nowrap}
+#hud{flex:1;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* widoki dokumentacji */
+#doc{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:210px minmax(0,1fr);grid-template-rows:38px minmax(0,1fr);background:var(--bg)}
+#doc[hidden]{display:none}
+#doc.slim{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}#doc.slim #dtabs,#doc.slim #dlist{display:none}
+#dtabs{grid-column:1/3;display:flex;gap:6px;align-items:center;padding:0 8px;background:var(--p);border-bottom:1px solid var(--ln);overflow-x:auto}
+#dlist{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:4px;background:var(--p);border-right:1px solid var(--ln)}
+#dlist button{text-align:left}.dadd{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+#dview{overflow:auto;padding:12px;background:#cfd4dc;min-height:0}
+#doc.slim #dview{padding:0;background:var(--bg)}
+#dview svg{width:100%;height:100%;display:block;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}#doc.slim #dview svg{box-shadow:none}
+#dview svg text{user-select:none}
+@media (max-width:900px){#work{--pbw:0px}#work #pb{display:none}#work{grid-template-columns:0 minmax(0,1fr) 230px}#ttl{display:none}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5z"/><path d="M8 3v6h8V3M8 21v-7h8v7"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6L4 11l5 5"/><path d="M4 11h9a6 6 0 0 1 0 12h-3"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 6l5 5-5 5"/><path d="M20 11h-9a6 6 0 0 0 0 12h3"/></symbol><symbol id="i-theme" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/></symbol><symbol id="i-select" viewBox="0 0 24 24"><path d="M6 3l12 9-5.5 1.5L10 19z"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10"/><path d="M3 12h18M8 7v5M14 12v5M18 7v5"/></symbol><symbol id="i-column" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12"/><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-beam" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18M7 8v8M17 8v8"/></symbol><symbol id="i-steel" viewBox="0 0 24 24"><path d="M6 5h12M6 19h12M12 5v14"/></symbol><symbol id="i-slab" viewBox="0 0 24 24"><path d="M3 15l5-8h13l-5 8zM3 15v3h13v-3"/></symbol><symbol id="i-roof" viewBox="0 0 24 24"><path d="M3 13l9-8 9 8M6 11v8h12v-8"/></symbol><symbol id="i-rafter" viewBox="0 0 24 24"><path d="M4 20L12 6l8 14M8 14h8"/></symbol><symbol id="i-posts" viewBox="0 0 24 24"><path d="M5 20V6M12 20V6M19 20V6M3 8h18"/></symbol><symbol id="i-window" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16"/><path d="M12 4v16M5 12h14"/></symbol><symbol id="i-door" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18"/><path d="M6 21a12 12 0 0 1 12-12"/></symbol><symbol id="i-room" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M8 11h8M8 15h5"/></symbol><symbol id="i-dim" viewBox="0 0 24 24"><path d="M4 7v10M20 7v10M4 12h16M7 10l-3 2 3 2M17 10l3 2-3 2"/></symbol><symbol id="i-ann" viewBox="0 0 24 24"><path d="M4 5h12l4 4v10H4z"/><path d="M8 11h8M8 15h5"/></symbol><symbol id="i-secline" viewBox="0 0 24 24"><path d="M2 12h6M11 12h2M16 12h6"/><path d="M5 12V5M19 12V5"/><path d="M3 7l2-3 2 3M17 7l2-3 2 3"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></symbol><symbol id="i-plan" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 12h8V4M12 20v-4"/></symbol><symbol id="i-section" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14"/><path d="M4 15h16M9 5v10"/></symbol><symbol id="i-doc" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12"/><path d="M4 16V4h12"/></symbol><symbol id="i-perf" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/></symbol><symbol id="i-editp" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/></symbol><symbol id="i-style" viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h7"/></symbol><symbol id="i-symbol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="i-sheet" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><rect x="6" y="8" width="6" height="5"/><path d="M14 9h4M14 13h4"/></symbol><symbol id="i-tmpl" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 9h16M9 9v11"/></symbol><symbol id="i-props" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol><symbol id="i-typep" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 10h18M3 15h18M9 5v14"/></symbol><symbol id="i-proj" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol><symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5h16l-6 8v6l-4-2v-4z"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 12h16M12 4v16"/></symbol></defs></svg>
+<div id="app">
+<div id="titlebar">
+<button id="homeb" title="Widok 3D" ><svg class="ic" width="18" height="18"><use href="#i-home"/></svg></button><button id="filem" title="Plik" ><svg class="ic" width="18" height="18"><use href="#i-open"/></svg><span style="margin-left:6px;font-size:13px">Plik</span></button><button id="saveb" title="Kopiuj JSON projektu" ><svg class="ic" width="18" height="18"><use href="#i-save"/></svg></button><span class="tsep"></span><button id="undo" title="Cofnij (Ctrl+Z)" ><svg class="ic" width="18" height="18"><use href="#i-undo"/></svg></button><button id="redo" title="Ponów (Ctrl+Y)" ><svg class="ic" width="18" height="18"><use href="#i-redo"/></svg></button>
+<div id="ttl">Projekt</div><span class="grow"></span><button id="themeb" title="Motyw jasny / ciemny" ><svg class="ic" width="18" height="18"><use href="#i-theme"/></svg></button>
+<div id="filemenu" hidden><button id="demo">Nowy: dom przykładowy</button><button id="clr">Wyczyść projekt</button><button id="copy">Kopiuj JSON projektu</button><button id="perf">Test wydajności</button></div>
+</div>
+<nav id="rtabs"><button data-rt="arch" class=on>Architektura</button><button data-rt="konstr">Konstrukcja</button><button data-rt="dane">Dane</button><button data-rt="wstaw">Wstaw</button><button data-rt="adn">Adnotuj</button><button data-rt="widok">Widok</button><button data-rt="zarz">Zarządzaj</button><button data-rt="mod">Modyfikuj</button><button class="ctx" id="rt-ctx" data-rt="ctx" hidden></button></nav>
+<div id="ribbon"><div class="rp on" id="rp-arch"><div class="rg" ><div class="rgb"><button class="rb" data-t="select"><svg class="ic" width="26" height="26"><use href="#i-select"/></svg><span>Modyfikuj</span></button></div><div class="rgt">Wybierz</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="wall"><svg class="ic" width="26" height="26"><use href="#i-wall"/></svg><span>Ściana</span></button><button class="rb" data-t="column"><svg class="ic" width="26" height="26"><use href="#i-column"/></svg><span>Słup</span></button><button class="rb" data-t="beam"><svg class="ic" width="26" height="26"><use href="#i-beam"/></svg><span>Belka</span></button><button class="rb" data-t="steel"><svg class="ic" width="26" height="26"><use href="#i-steel"/></svg><span>Belka stalowa</span></button><button class="rb" data-t="slab"><svg class="ic" width="26" height="26"><use href="#i-slab"/></svg><span>Strop</span></button></div><div class="rgt">Konstrukcja</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="roof"><svg class="ic" width="26" height="26"><use href="#i-roof"/></svg><span>Dach</span></button><button class="rb" data-t="rafter"><svg class="ic" width="26" height="26"><use href="#i-rafter"/></svg><span>Krokwie</span></button><button class="rb" data-t="posts"><svg class="ic" width="26" height="26"><use href="#i-posts"/></svg><span>Słupki</span></button></div><div class="rgt">Dach</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="window"><svg class="ic" width="26" height="26"><use href="#i-window"/></svg><span>Okno</span></button><button class="rb" data-t="door"><svg class="ic" width="26" height="26"><use href="#i-door"/></svg><span>Drzwi</span></button></div><div class="rgt">Otwory</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="room"><svg class="ic" width="26" height="26"><use href="#i-room"/></svg><span>Pomieszczenie</span></button></div><div class="rgt">Pomieszczenia</div></div><div class="rg" id="tg-other" hidden><div class="rgb"></div><div class="rgt">Inne typy</div></div></div><div class="rp" id="rp-konstr"><div class="rg" ><div class="rgb"><button class="rb" data-t="select"><svg class="ic" width="26" height="26"><use href="#i-select"/></svg><span>Modyfikuj</span></button></div><div class="rgt">Wybierz</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="column"><svg class="ic" width="26" height="26"><use href="#i-column"/></svg><span>Słup</span></button><button class="rb" data-t="beam"><svg class="ic" width="26" height="26"><use href="#i-beam"/></svg><span>Belka</span></button><button class="rb" data-t="steel"><svg class="ic" width="26" height="26"><use href="#i-steel"/></svg><span>Belka stalowa</span></button><button class="rb" data-t="slab"><svg class="ic" width="26" height="26"><use href="#i-slab"/></svg><span>Strop</span></button></div><div class="rgt">Konstrukcja</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="wall"><svg class="ic" width="26" height="26"><use href="#i-wall"/></svg><span>Ściana</span></button></div><div class="rgt">Ściany nośne</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="rafter"><svg class="ic" width="26" height="26"><use href="#i-rafter"/></svg><span>Krokwie</span></button><button class="rb" data-t="posts"><svg class="ic" width="26" height="26"><use href="#i-posts"/></svg><span>Słupki</span></button></div><div class="rgt">Więźba</div></div></div><div class="rp" id="rp-dane"><div class="rg" ><div class="rgb"><button class="rb" data-act="sched" ><svg class="ic" width="26" height="26"><use href="#i-table"/></svg><span>Zestawienie elementów</span></button></div><div class="rgt">Zestawienia</div></div><div class="rg" ><div class="rgb"><button class="rb" data-act="proj" ><svg class="ic" width="26" height="26"><use href="#i-proj"/></svg><span>Dane projektu</span></button></div><div class="rgt">Projekt</div></div></div><div class="rp" id="rp-wstaw"><div class="rg" ><div class="rgb"><button class="rb" data-act="demo" ><svg class="ic" width="26" height="26"><use href="#i-cube"/></svg><span>Dom przykładowy</span></button></div><div class="rgt">Przykłady</div></div><div class="rg" ><div class="rgb"><button class="rb" data-act="clr" ><svg class="ic" width="26" height="26"><use href="#i-trash"/></svg><span>Wyczyść projekt</span></button></div><div class="rgt">Projekt</div></div></div><div class="rp" id="rp-adn"><div class="rg" ><div class="rgb"><button class="rb" data-t="dim"><svg class="ic" width="26" height="26"><use href="#i-dim"/></svg><span>Wymiar</span></button></div><div class="rgt">Wymiar</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="ann"><svg class="ic" width="26" height="26"><use href="#i-ann"/></svg><span>Adnotacja</span></button></div><div class="rgt">Opis</div></div><div class="rg" ><div class="rgb"><button class="rb" data-t="secline"><svg class="ic" width="26" height="26"><use href="#i-secline"/></svg><span>Linia przekroju</span></button></div><div class="rgt">Przekrój</div></div><div class="rg" ><div class="rgb"><button class="rb on" id="lbl"><svg class="ic" width="26" height="26"><use href="#i-tag"/></svg><span>Etykiety</span></button></div><div class="rgt">Widoczność</div></div></div><div class="rp" id="rp-widok"><div class="rg" ><div class="rgb"><button class="rb on" data-v="3d"><svg class="ic" width="26" height="26"><use href="#i-cube"/></svg><span>3D</span></button><button class="rb" data-v="plan"><svg class="ic" width="26" height="26"><use href="#i-plan"/></svg><span>Rzut (podgląd)</span></button><button class="rb" data-v="sec"><svg class="ic" width="26" height="26"><use href="#i-section"/></svg><span>Przekrój (podgląd)</span></button></div><div class="rgt">Podgląd 3D</div></div><div class="rg" ><div class="rgb"><div style="display:flex;flex-direction:column;justify-content:center;gap:4px;padding:8px 4px;min-width:130px"><input id="cut" type="range"><span id="cutv" class="mu small"></span></div></div><div class="rgt">Płaszczyzna cięcia</div></div><div class="rg" ><div class="rgb"><button class="rb" id="docb"><svg class="ic" width="26" height="26"><use href="#i-doc"/></svg><span>Widok dokumentacji</span></button><button class="rb" data-act="tpb" ><svg class="ic" width="26" height="26"><use href="#i-list"/></svg><span>Przeglądarka projektu</span></button><button class="rb" data-act="tprop" ><svg class="ic" width="26" height="26"><use href="#i-props"/></svg><span>Właściwości</span></button></div><div class="rgt">Okna</div></div><div class="rg" ><div class="rgb"><button class="rb" data-act="fit" ><svg class="ic" width="26" height="26"><use href="#i-fit"/></svg><span>Dopasuj widok</span></button></div><div class="rgt">Widok</div></div></div><div class="rp" id="rp-zarz"><div class="rg" ><div class="rgb"><button class="rb" data-act="m:templates" ><svg class="ic" width="26" height="26"><use href="#i-tmpl"/></svg><span>Szablony widoków</span></button><button class="rb" data-act="m:styles" ><svg class="ic" width="26" height="26"><use href="#i-style"/></svg><span>Style linii</span></button><button class="rb" data-act="m:symbols" ><svg class="ic" width="26" height="26"><use href="#i-symbol"/></svg><span>Symbole</span></button><button class="rb" data-act="m:sheets" ><svg class="ic" width="26" height="26"><use href="#i-sheet"/></svg><span>Arkusze</span></button></div><div class="rgt">Dokumentacja</div></div><div class="rg" ><div class="rgb"><button class="rb" data-act="copy" ><svg class="ic" width="26" height="26"><use href="#i-copy"/></svg><span>Kopiuj JSON</span></button></div><div class="rgt">Projekt</div></div><div class="rg" ><div class="rgb"><button class="rb" data-act="perf" ><svg class="ic" width="26" height="26"><use href="#i-perf"/></svg><span>Test wydajności</span></button></div><div class="rgt">Wydajność</div></div></div><div class="rp" id="rp-mod"><div class="rg" ><div class="rgb"><button class="rb" data-t="select"><svg class="ic" width="26" height="26"><use href="#i-select"/></svg><span>Modyfikuj</span></button></div><div class="rgt">Wybierz</div></div><div class="rg" ><div class="rgb"><button class="rb" data-act="undo" ><svg class="ic" width="26" height="26"><use href="#i-undo"/></svg><span>Cofnij</span></button><button class="rb" data-act="redo" ><svg class="ic" width="26" height="26"><use href="#i-redo"/></svg><span>Ponów</span></button></div><div class="rgt">Historia</div></div><div class="rg" ><div class="rgb"><button class="rb" data-act="del" ><svg class="ic" width="26" height="26"><use href="#i-trash"/></svg><span>Usuń</span></button></div><div class="rgt">Modyfikuj</div></div><div class="rg" ><div class="rgb"><button class="rb" data-act="fit" ><svg class="ic" width="26" height="26"><use href="#i-fit"/></svg><span>Dopasuj widok</span></button></div><div class="rgt">Widok</div></div></div><div class="rp" id="rp-ctx"></div></div>
+<div id="work">
+<aside id="pb"><div class="sh"><span>Przeglądarka projektu · Projekt</span><button data-act="tpb" title="Zamknij">✕</button></div><input id="pbq" placeholder="Szukaj…"><div id="pbt"></div></aside>
+<section id="center"><div id="vtabs"></div><div id="optbar"></div>
+<main id="vp"><div id="doc" hidden class="slim"><div id="dtabs"></div><div id="dlist"></div><div id="dview"></div></div></main>
+<div id="vcb"><b id="vcname"></b><span class="mu">Skala</span><select id="vcscale"><option value="20">1 : 20</option><option value="50">1 : 50</option><option value="100">1 : 100</option><option value="200">1 : 200</option><option value="500">1 : 500</option></select>
+<span class="mu">Szczegółowość</span><select id="vcdet"><option value="coarse">Zgrubna</option><option value="medium">Średnia</option><option value="fine">Dokładna</option></select><button id="vcfill" title="Kolor / czarno-biały">Kolor</button><span class="grow"></span><button id="vcfit" title="Dopasuj widok"><svg class="ic" width="16" height="16"><use href="#i-fit"/></svg></button></div></section>
+<aside id="side"><div class="sh"><span>Właściwości</span><button data-act="tprop" title="Zamknij">✕</button></div><div id="props"></div>
+<div id="schedbox"><div class="ph" data-ps="sched"><span>Zestawienie elementów</span><i>▸</i></div><div id="sched" hidden></div></div><div id="perfout"></div></aside>
+</div>
+<footer id="status"><span id="hud"></span><span id="calc"></span><span id="unsaved">Autozapis w przeglądarce</span><span id="coords">x —  y —</span><span id="selc">▼ :0</span></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+"use strict";
+/* ========== 1. MODEL DANYCH: Typ + Element (guide + generator + parametry) ========== */
+const PROJ={H:2800};                                   // parametr projektu (dziedziczony przez formuły)
+const DEFAULT_TYPES=()=>({
+ wall:{name:"Ściana",kind:"line",gen:"layered",params:{h:"=H"},layers:[{n:"Tynk",t:15,c:0xe9e2d3,p:1,h:"dots"},{n:"Mur",t:250,c:0xc7906b,p:5,h:"diag"},{n:"Ocieplenie",t:150,c:0xf0dd7a,p:3,h:"zig"}]},
+ column:{name:"Słup",kind:"point",gen:"sweep",path:"vert",profile:"rect",params:{w:300,d:300,h:"=H"},c:0x8d97a6},
+ beam:{name:"Belka",kind:"line",chain:true,gen:"sweep",path:"guide",profile:"rect",params:{w:200,d:300,z:"=H-300"},c:0x9a7b4f},
+ steel:{name:"Belka stalowa",kind:"line",chain:true,gen:"sweep",path:"guide",profile:"ipe",params:{w:150,d:300,tf:12,tw:8,z:"=H-300"},c:0x5d6b82},
+ slab:{name:"Strop",kind:"poly",gen:"extrude",params:{t:200,z:"=H"},c:0xb9bec8},
+ roof:{name:"Dach",kind:"poly",gen:"roof",params:{ang:35,ov:300,hip:0,z:"=H",t:180},c:0xb5523b},
+ rafter:{name:"Krokwie",kind:"line",gen:"sweep",path:"perp",profile:"rect",array:true,params:{w:80,d:200,step:800,run:3000,ang:30,z:"=H"},c:0xb98a4a},
+ posts:{name:"Słupki",kind:"line",gen:"sweep",path:"vert",profile:"round",array:true,params:{w:60,d:60,h:1000,step:600},c:0xcfd3da},
+ dim:{name:"Wymiar",kind:"dim",gen:"none",params:{}},
+ window:{name:"Okno",kind:"host",gen:"opening",params:{w:1200,h:1400,sill:900,fr:60,mull:1,mark:""},c:0xf5f5f5},
+ door:{name:"Drzwi",kind:"host",gen:"opening",params:{w:900,h:2100,sill:0,fr:50,mull:0,mark:""},c:0x6b4a2f},
+ room:{name:"Pomieszczenie",kind:"poly",gen:"none",params:{name:"Pokój",num:""},c:0xdddddd},
+ ann:{name:"Adnotacja",kind:"ann",gen:"none",params:{}},
+ secline:{name:"Linia przekroju",kind:"secline",gen:"none",params:{}}});
+let S={n:0,types:DEFAULT_TYPES(),elements:[]};           // cały dokument = jeden obiekt JSON
+const TY=()=>S.types, EL=id=>S.elements.find(e=>e.id===id);
+
+/* ========== 2. PARAMETRY: bezpieczny mały język formuł ========== */
+function ev(f,sc){ if(!/^[\w\s.+\-*\/%(),<>=?:]*$/.test(f))return 0;
+ try{return new Function(...Object.keys(sc),"max","min","sqrt","tan","sin","cos","PI","return ("+f+")")(...Object.values(sc),Math.max,Math.min,Math.sqrt,Math.tan,Math.sin,Math.cos,Math.PI)}catch(e){return 0}}
+const glen=g=>g.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-g[i][0],p[1]-g[i][1]),0);
+function resolve(el){ const raw={...TY()[el.type].params,...el.params}, out={H:PROJ.H,L:glen(el.guide)};
+ for(const k in raw) if(!(typeof raw[k]==="string"&&raw[k][0]==="=")) out[k]=raw[k];
+ for(let i=0;i<4;i++) for(const k in raw) if(typeof raw[k]==="string"&&raw[k][0]==="=") out[k]=ev(raw[k].slice(1),out);   // typ -> instancja, formuły
+ return out; }
+
+/* ========== 3. GENERATORY: layered / sweep / extrude / array / opening ========== */
+let VOL=0, AREA=0;
+const MC={}, EM=new THREE.LineBasicMaterial({color:0x2a2f3a});
+const mat=(c,o=1)=>MC[c+"_"+o]||(MC[c+"_"+o]=new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide,transparent:o<1,opacity:o,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
+function box(g,x0,x1,y0,y1,z0,z1,c,o){ if(x1-x0<=.1||y1-y0<=.1||z1-z0<=.1)return; VOL+=(x1-x0)*(y1-y0)*(z1-z0);
+ const geo=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0), m=new THREE.Mesh(geo,mat(c,o));
+ m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); g.add(m); if(!o)m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),EM)); }
+const frame=(el,i=0)=>{const a=el.guide[i],b=el.guide[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),g=new THREE.Group();g.position.set(a[0],a[1],0);g.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]);return[g,L]};
+const openings=id=>(HB.get(id)||[]).map(i=>ELM.get(i)).filter(Boolean).map(e=>{const r=resolve(e);return{s0:e.s-r.w/2,s1:e.s+r.w/2,z0:r.sill,z1:r.sill+r.h}}).sort((a,b)=>a.s0-b.s0);
+
+/* Profil = dane (obrys 2D: x = poprzecznie, y = w górę od 0). Dodanie profilu nie wymaga nowego generatora. */
+const PROFILES={
+ rect:r=>[[-r.w/2,0],[r.w/2,0],[r.w/2,r.d],[-r.w/2,r.d]],
+ ipe:r=>{const w=r.w,d=r.d,f=r.tf||12,x=(r.tw||8)/2;return[[-w/2,0],[w/2,0],[w/2,f],[x,f],[x,d-f],[w/2,d-f],[w/2,d],[-w/2,d],[-w/2,d-f],[-x,d-f],[-x,f],[-w/2,f]]},
+ round:r=>Array.from({length:16},(_,i)=>[r.w/2*Math.cos(i*Math.PI/8),r.w/2+r.w/2*Math.sin(i*Math.PI/8)])};
+const polyA=p=>Math.abs(p.reduce((s,q,i)=>{const n=p[(i+1)%p.length];return s+q[0]*n[1]-n[0]*q[1]},0))/2;
+/* Jedyny sweep: profil wzdłuż osi X grupy (lub pionowo). Słup, belka, krokiew, słupek i szpros to ten sam mechanizm. */
+function sweepMesh(g,poly,L,c,z,vert){ if(L<=.1)return; if(vert){const ys=poly.map(q=>q[1]),m=(Math.max(...ys)+Math.min(...ys))/2;poly=poly.map(q=>[q[0],q[1]-m])}
+ const geo=new THREE.ExtrudeGeometry(new THREE.Shape(poly.map(q=>new THREE.Vector2(q[0],q[1]))),{depth:L,bevelEnabled:false}), V=THREE.Vector3;
+ geo.applyMatrix4(new THREE.Matrix4().makeBasis(...(vert?[new V(0,1,0),new V(-1,0,0),new V(0,0,1)]:[new V(0,1,0),new V(0,0,1),new V(1,0,0)])));
+ const m=new THREE.Mesh(geo,mat(c)); m.position.z=z; m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),EM)); g.add(m); VOL+=polyA(poly)*L; }
+/* Reguła join: na końcu ściany spotykającej inną ścianę niższy numer wygrywa (przedłuża się o pół grubości), wyższy jest przycięty (styk czołowy). */
+const thick=o=>TY()[o.type].layers.reduce((s,l)=>s+l.t,0);
+function endAdj(el,p){ for(const o of S.elements) if(o.id!==el.id&&o.type==="wall"&&o.guide.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<2)) return (o.id<el.id?-1:1)*thick(o)/2; return 0 }
+const GEN={
+ roof(el,r,T){ const g=new THREE.Group(), xs=el.guide.map(p=>p[0]), ys=el.guide.map(p=>p[1]), X0=Math.min(...xs),X1=Math.max(...xs),Y0=Math.min(...ys),Y1=Math.max(...ys),
+  hx=X1-X0>=Y1-Y0, u0=hx?X0:Y0,u1=hx?X1:Y1,v0=hx?Y0:X0,v1=hx?Y1:X1, o=r.ov, tn=Math.tan(r.ang*Math.PI/180), hw=(v1-v0)/2, vm=(v0+v1)/2, ze=r.z-o*tn, zr=r.z+hw*tn,
+  hip=r.hip>0, a0=hip?u0+hw:u0-o, a1=hip?u1-hw:u1+o, P=(u,v,z)=>hx?[u,v,z]:[v,u,z], t=[];
+  const q=(a,b,c,d)=>t.push(...a,...b,...c,...a,...c,...d), tr=(a,b,c)=>t.push(...a,...b,...c);   // dach z płaszczyzn: 2 połacie (+ 2 kosze przy hip)
+  q(P(u0-o,v0-o,ze),P(u1+o,v0-o,ze),P(a1,vm,zr),P(a0,vm,zr)); q(P(u1+o,v1+o,ze),P(u0-o,v1+o,ze),P(a0,vm,zr),P(a1,vm,zr));
+  if(hip){tr(P(u0-o,v1+o,ze),P(u0-o,v0-o,ze),P(a0,vm,zr));tr(P(u1+o,v0-o,ze),P(u1+o,v1+o,ze),P(a1,vm,zr))}
+  const mk=(arr,c)=>{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));geo.computeVertexNormals();g.add(new THREE.Mesh(geo,mat(c)));g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),EM))};
+  mk(t,T.c); if(!hip)mk([...P(u0,v0,r.z),...P(u0,v1,r.z),...P(u0,vm,zr),...P(u1,v1,r.z),...P(u1,v0,r.z),...P(u1,vm,zr)],0xe9e2d3);
+  let A=0;for(let i=0;i<t.length;i+=9){const a=new THREE.Vector3(t[i],t[i+1],t[i+2]),b=new THREE.Vector3(t[i+3],t[i+4],t[i+5]),c=new THREE.Vector3(t[i+6],t[i+7],t[i+8]);A+=b.sub(a).cross(c.sub(a)).length()/2} AREA=A/1e6; g.userData.nc=1; return g },
+ none:()=>new THREE.Group(),
+ layered(el,r,T){ const [g,L0]=frame(el), e0=endAdj(el,el.guide[0]), L=L0+endAdj(el,el.guide[1]), ops=openings(el.id), th=T.layers.reduce((s,l)=>s+l.t,0); let y=-th/2; AREA=L*r.h/1e6;
+  for(const l of T.layers){ let x=-e0;
+   for(const o of ops){ const a=Math.max(-e0,o.s0),b=Math.min(L,o.s1); if(a<x)continue;     // otwór = reguła „void” (host → wycięcie)
+    box(g,x,a,y,y+l.t,0,r.h,l.c); box(g,a,b,y,y+l.t,0,o.z0,l.c); box(g,a,b,y,y+l.t,o.z1,r.h,l.c); x=b; }
+   box(g,x,L,y,y+l.t,0,r.h,l.c); y+=l.t; }
+  return g; },
+ sweep(el,r,T){ const poly=PROFILES[T.profile||"rect"](r);
+  if(T.path==="vert"){const g=new THREE.Group();g.position.set(el.guide[0][0],el.guide[0][1],0);sweepMesh(g,poly,r.h,T.c,0,true);return g}
+  const [g,L]=frame(el);
+  if(T.path==="perp"){const rad=r.ang*Math.PI/180,s=new THREE.Group(),t=new THREE.Group();s.position.z=r.z;s.rotation.x=rad;t.rotation.z=Math.PI/2;sweepMesh(t,poly,r.run/Math.cos(rad),T.c,0);s.add(t);g.add(s)}
+  else{const w=new THREE.Group();for(let i=0;i<el.guide.length-1;i++){const [f,l]=frame(el,i);sweepMesh(f,poly,l,T.c,r.z);w.add(f)}return w}   // ścieżka łamana: sweep po każdym odcinku
+  return g; },
+ extrude(el,r,T){ const g=new THREE.Group(), p=el.guide, sh=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],q[1])));
+  const geo=new THREE.ExtrudeGeometry(sh,{depth:r.t,bevelEnabled:false}), m=new THREE.Mesh(geo,mat(T.c)); m.position.z=r.z-r.t; m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),EM)); g.add(m);
+  AREA=Math.abs(p.reduce((s,q,i)=>{const n=p[(i+1)%p.length];return s+q[0]*n[1]-n[0]*q[1]},0))/2e6; VOL+=AREA*1e6*r.t; return g; },
+ opening(el,r,T){ const h=EL(el.host); if(!h)return new THREE.Group(); const [a,b]=h.guide, ang=Math.atan2(b[1]-a[1],b[0]-a[0]), g=new THREE.Group();
+  g.position.set(a[0]+Math.cos(ang)*el.s,a[1]+Math.sin(ang)*el.s,0); g.rotation.z=ang; const f=r.fr,x=r.w/2,z0=r.sill,z1=r.sill+r.h;
+  box(g,-x,x,-40,40,z0,z0+f,T.c); box(g,-x,x,-40,40,z1-f,z1,T.c); box(g,-x,-x+f,-40,40,z0,z1,T.c); box(g,x-f,x,-40,40,z0,z1,T.c);
+  for(let i=1;i<=r.mull;i++){const c=-x+i*r.w/(r.mull+1); box(g,c-10,c+10,-30,30,z0+f,z1-f,T.c);}      // szpros = ten sam sweep/box
+  box(g,-x+f,x-f,-4,4,z0+f,z1-f,0x9fd0ff,.35); return g; }
+};
+/* Array = modyfikator dowolnego typu (T.array): element-wzór kopiowany co `step` wzdłuż guide; geometria współdzielona między kopiami. */
+const build=(el,r)=>{VOL=0;AREA=0;const T=TY()[el.type]; let g=GEN[T.gen](el,r,T);
+ if(T.array&&r.step>0){const [a,b]=el.guide,L=glen(el.guide),n=Math.floor(L/r.step)+1,o=new THREE.Group();o.position.set(a[0],a[1],0);o.rotation.z=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  g.position.set(0,0,0);g.rotation.set(0,0,0); for(let i=0;i<n;i++){const m=g.clone();m.position.x=i*r.step;o.add(m)} VOL*=n;AREA*=n;g=o}
+ g.userData={id:el.id,nc:g.userData.nc};return g};
+
+/* ========== 4. GRAF PRZYROSTOWY: klucz geometrii = hash(wejść); przeliczamy tylko zmienione ========== */
+const scene=new THREE.Scene(), cache=new Map(); let lastBuilt=0,lastMs=0;
+
+/* ===== SYSTEM ZŁĄCZEŃ PRIORYTETOWYCH =====
+   Element uczestniczący w złączeniach oddaje „kawałki” (convex pryzmat: obrys w rzucie + z0..z1 + priorytet pr).
+   Reguła jest jedna dla wszystkich typów: przy nakładaniu się wygrywa wyższy pr (remis: niższy numer elementu),
+   przegrany kawałek jest przycinany. Priorytet: warstwa (layers[].p) albo typ (T.pr / PRI). */
+const PRI={column:8,steel:8,beam:7,slab:6};                     // domyślne priorytety typów (nadpisywane w panelu)
+const hs=s=>{let h=0;for(let i=0;i<s.length;i++)h=Math.imul(31,h)+s.charCodeAt(i)|0;return h};
+const ov=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3];
+const bbox=ps=>{const b=[1e12,1e12,-1e12,-1e12];for(const p of ps)for(const q of p.poly){b[0]=Math.min(b[0],q[0]);b[1]=Math.min(b[1],q[1]);b[2]=Math.max(b[2],q[0]);b[3]=Math.max(b[3],q[1])}return b};
+const convex=P=>{let s=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],c=P[(i+2)%P.length],z=(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);if(Math.abs(z)>1e-6){if(s&&Math.sign(z)!==s)return false;s=Math.sign(z)}}return true};
+const ccw=P=>P.reduce((s,q,i)=>{const n=P[(i+1)%P.length];return s+q[0]*n[1]-n[0]*q[1]},0)>0?P:P.slice().reverse();
+function clipH(P,u,v,keepIn){ const f=p=>((v[0]-u[0])*(p[1]-u[1])-(v[1]-u[1])*(p[0]-u[0]))*(keepIn?1:-1), out=[], pu=p=>{const l=out[out.length-1]; if(!l||Math.hypot(l[0]-p[0],l[1]-p[1])>.01)out.push(p)};
+ for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],fa=f(a),fb=f(b); if(fa>=0)pu(a); if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);pu([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
+ if(out.length>1&&Math.hypot(out[0][0]-out[out.length-1][0],out[0][1]-out[out.length-1][1])<.01)out.pop(); return out.length>2?out:null }
+function cut(pa,pb){ if(Math.min(pa.z1,pb.z1)-Math.max(pa.z0,pb.z0)<1)return [pa]; const out=[]; let rest=pa.poly;
+ for(let i=0;i<pb.poly.length&&rest;i++){ const u=pb.poly[i],v=pb.poly[(i+1)%pb.poly.length],o=clipH(rest,u,v,false); if(o&&polyA(o)>50)out.push({...pa,poly:o}); rest=clipH(rest,u,v,true) }
+ if(!rest||polyA(rest)<=50)return [pa];
+ if(pa.z0<pb.z0-.5)out.push({...pa,poly:rest,z1:pb.z0}); if(pa.z1>pb.z1+.5)out.push({...pa,poly:rest,z0:pb.z1}); return out }
+const beats=(b,a)=>b.pr>a.pr||(b.pr===a.pr&&b.o<a.o);
+function resolvePieces(el,c,ids){ let out=c.ps; for(const id of ids){ if(id===el.id)continue; const d=cache.get(id); if(!d||!d.ps||!ov(c.bb,d.bb))continue;
+  for(const pb of d.ps) out=out.flatMap(pa=>beats(pb,pa)?cut(pa,pb):[pa]) } return out }
+/* Siatka trójkątów dla pryzmatów (obrys wypukły + z0..z1): wachlarz na górze i dole, czworokąty na bokach. Zastępuje ExtrudeGeometry. */
+function prismGeo(ps){ const P=[], N=[], tri=(a,b,c,n)=>{P.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2]);N.push(n[0],n[1],n[2],n[0],n[1],n[2],n[0],n[1],n[2])};
+ for(const p of ps){ const q=p.poly, n=q.length, z0=p.z0, z1=p.z1;
+  for(let i=1;i<n-1;i++){ tri([q[0][0],q[0][1],z1],[q[i][0],q[i][1],z1],[q[i+1][0],q[i+1][1],z1],[0,0,1]); tri([q[0][0],q[0][1],z0],[q[i+1][0],q[i+1][1],z0],[q[i][0],q[i][1],z0],[0,0,-1]) }
+  for(let i=0;i<n;i++){ const a=q[i], b=q[(i+1)%n], dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, nn=[dy/l,-dx/l,0];
+   tri([a[0],a[1],z0],[b[0],b[1],z0],[b[0],b[1],z1],nn); tri([a[0],a[1],z0],[b[0],b[1],z1],[a[0],a[1],z1],nn) } }
+ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); return g }
+/* Jedna siatka na (element, materiał) zamiast jednej na kawałek: kilkukrotnie mniej wywołań rysowania. */
+function meshFromPieces(ps,id){ const g=new THREE.Group(), grp={}; let v=0;
+ for(const p of ps){ const k=p.c+'_'+(p.al||1); (grp[k]||(grp[k]=[])).push(p); if(!(p.al<1))v+=polyA(p.poly)*(p.z1-p.z0) }
+ for(const k in grp){ const f=grp[k][0]; g.add(new THREE.Mesh(prismGeo(grp[k]),mat(f.c,f.al||1))) }
+ g.userData={id,nc:1}; return [g,v] }
+function disp(g){ g.traverse(o=>{if(o.geometry)o.geometry.dispose()}) }
+/* Przedłużenie końca ściany do węzła (naroże pod dowolnym kątem lub styk w T); nadmiar usuwa reguła priorytetów. */
+function jext(el,end){ const p=el.guide[end], q=el.guide[1-end], ti=thick(el), dx=q[0]-p[0], dy=q[1]-p[1], Li=Math.hypot(dx,dy)||1; let m=0;
+ for(const oid of gq([p[0]-2,p[1]-2,p[0]+2,p[1]+2])){ const o=ELM.get(oid); if(!o||o.id===el.id||o.type!=="wall")continue; const tj=thick(o), [c,d]=o.guide, ox=d[0]-c[0], oy=d[1]-c[1], Lo=Math.hypot(ox,oy)||1, hit=u=>Math.hypot(u[0]-p[0],u[1]-p[1])<2; let e=0;
+  if(hit(c)||hit(d)){ const s=hit(c)?1:-1, jx=ox/Lo*s, jy=oy/Lo*s, cs=(dx/Li)*jx+(dy/Li)*jy, sn=Math.abs((dx/Li)*jy-(dy/Li)*jx); e=sn<.05?0:(tj/2+ti/2*cs)/sn }
+  else{ const t=((p[0]-c[0])*ox+(p[1]-c[1])*oy)/(Lo*Lo); if(t>0&&t<1&&Math.hypot(c[0]+t*ox-p[0],c[1]+t*oy-p[1])<2){ const sn=Math.abs((dx/Li)*(oy/Lo)-(dy/Li)*(ox/Lo)); e=sn<.05?0:tj/2/sn } }
+  m=Math.max(m,Math.min(Math.max(e,0),2*Math.max(ti,tj))) }
+ return Math.round(m) }
+/* Generatory „kawałków”: te same dane (guide, profil, warstwy), inny wynik. null = element nie uczestniczy (np. profil I, krokwie, tablica). */
+const PG={
+ layered(el,r,T){ if(el.prof)return null; const [a,b]=el.guide, L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<1)return []; const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, W=(x,y)=>[a[0]+ux*x-uy*y,a[1]+uy*x+ux*y],
+  [e0,k0]=jn(el,0), [e1,k1]=jn(el,1), x0=-e0, x1=L+e1, ops=openings(el.id), out=[]; AREA=L*r.h/1e6; let y=-thick(el)/2;
+  for(const l of T.layers){ const y0=y, y1=y+l.t, Q=(s0,s1,z0,z1,fs,fe)=>{ if(s1-s0<.5||z1-z0<.5)return; const xa=fs?x0+k0*y0:s0, xb=fs?x0+k0*y1:s0, xc=fe?x1+k1*y0:s1, xd=fe?x1+k1*y1:s1;
+   out.push({poly:[W(xa,y0),W(xc,y0),W(xd,y1),W(xb,y1)],z0,z1,c:l.c,pr:l.p??3,h:l.h||'diag',o:el.id})}; let x=x0, fst=true;   // końce warstw cięte ukośną płaszczyzną (mitre)
+   for(const o of ops){ const s0=Math.max(x0,o.s0), s1=Math.min(x1,o.s1); if(s0<x)continue; Q(x,s0,0,r.h,fst,false); Q(s0,s1,0,o.z0,false,false); Q(s0,s1,o.z1,r.h,false,false); x=s1; fst=false }
+   Q(x,x1,0,r.h,fst,true); y=y1 }
+  return out },
+ sweep(el,r,T){ if(T.array||T.path==="perp")return null; const poly=PROFILES[T.profile||'rect'](r), pr=T.pr??PRI[el.type]??4, o=el.id, c=T.c;
+  if(T.path==="vert"){ if(!convex(poly))return null; const ys=poly.map(q=>q[1]), m=(Math.max(...ys)+Math.min(...ys))/2, [cx,cy]=el.guide[0]; return [{poly:poly.map(q=>[cx-(q[1]-m),cy+q[0]]),z0:0,z1:r.h,c,pr,h:'cross',o}] }
+  if(T.profile&&T.profile!=='rect')return null; const out=[];
+  for(let i=0;i<el.guide.length-1;i++){ const a=el.guide[i], b=el.guide[i+1], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<1)continue; const nx=-(b[1]-a[1])/L*r.w/2, ny=(b[0]-a[0])/L*r.w/2;
+   out.push({poly:[[a[0]-nx,a[1]-ny],[b[0]-nx,b[1]-ny],[b[0]+nx,b[1]+ny],[a[0]+nx,a[1]+ny]],z0:r.z,z1:r.z+r.d,c,pr,h:'cross',o}) }
+  return out },
+ opening(el,r,T){ const h=ELM.get(el.host); if(!h||h.guide.length<2)return []; const [a,b]=h.guide, an=Math.atan2(b[1]-a[1],b[0]-a[0]), ux=Math.cos(an), uy=Math.sin(an), cx=a[0]+ux*el.s, cy=a[1]+uy*el.s,
+  W=(x,y)=>[cx+ux*x-uy*y,cy+uy*x+ux*y], f=r.fr, x=r.w/2, z0=r.sill, z1=r.sill+r.h, out=[], pr=T.pr??6;
+  const B=(xa,xb,ya,yb,za,zb,c,al)=>{ if(xb-xa>.1&&zb-za>.1)out.push({poly:[W(xa,ya),W(xb,ya),W(xb,yb),W(xa,yb)],z0:za,z1:zb,c,pr,h:'plain',al,o:el.id}) };   // okno jako kawałki: też w złączeniach, przekroju i krawedziach
+  B(-x,x,-40,40,z0,z0+f,T.c); B(-x,x,-40,40,z1-f,z1,T.c); B(-x,-x+f,-40,40,z0+f,z1-f,T.c); B(x-f,x,-40,40,z0+f,z1-f,T.c);
+  for(let i=1;i<=r.mull;i++){const c=-x+i*r.w/(r.mull+1); B(c-10,c+10,-30,30,z0+f,z1-f,T.c)}
+  B(-x+f,x-f,-4,4,z0+f,z1-f,0x9fd0ff,.35); return out },
+ extrude(el,r,T){ const p=el.guide; if(p.length<3||!convex(p))return null; AREA=polyA(p)/1e6; return [{poly:ccw(p),z0:r.z-r.t,z1:r.z,c:T.c,pr:T.pr??PRI[el.type]??4,h:'cross',o:el.id}] }
+};
+/* Graf dwupoziomowy: (1) kawałki własne elementu (klucz = jego dane), (2) rozstrzygnięcie złączeń (klucz = dane + sąsiedzi z nakładającym się obrysem). */
+/* Graf przyrostowy v2: sygnatura własna elementu (O(1)), siatka przestrzenna zamiast pętli po wszystkich parach,
+   propagacja zmian tylko do sąsiadów (hości okien, narożniki ścian, nakładające się obrysy), klastry krawędzi liczone osobno. */
+const ELM=new Map(), HB=new Map(), GR=new Map(), GS=1500, CL=new Map(), CLM=new Map();
+function gbOf(el){ const M=1200; if(el.host){ const h=ELM.get(el.host); if(!h||h.guide.length<2)return null; const [a,b]=h.guide, L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, cx=a[0]+(b[0]-a[0])/L*el.s, cy=a[1]+(b[1]-a[1])/L*el.s; return [cx-M,cy-M,cx+M,cy+M] }
+ if(!el.guide.length)return null; let x0=1e12,y0=1e12,x1=-1e12,y1=-1e12; for(const p of el.guide){x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])} return [x0-M,y0-M,x1+M,y1+M] }
+function gcell(gb,fn){ const i1=Math.floor(gb[2]/GS), j1=Math.floor(gb[3]/GS); for(let i=Math.floor(gb[0]/GS);i<=i1;i++)for(let j=Math.floor(gb[1]/GS);j<=j1;j++)fn((i+32768)*65536+j+32768) }
+function gset(id,o,n){ if(o)gcell(o,k=>{const s=GR.get(k); if(s){s.delete(id); if(!s.size)GR.delete(k)}}); if(n)gcell(n,k=>{(GR.get(k)||GR.set(k,new Set()).get(k)).add(id)}) }
+function gq(gb){ if(!gb)return []; const ids=new Set(), r=[]; gcell(gb,k=>{const s=GR.get(k); if(s)s.forEach(i=>ids.add(i))});
+ ids.forEach(i=>{const c=cache.get(i); if(c&&c.gb&&c.gb[0]<=gb[2]&&gb[0]<=c.gb[2]&&c.gb[1]<=gb[3]&&gb[1]<=c.gb[3])r.push(i)}); return r.sort((a,b)=>a-b) }
+function dropKey(k,out){ if(!CL.has(k))return; const o=CL.get(k); scene.remove(o.obj); o.obj.geometry.dispose(); CL.delete(k); o.members.forEach(m=>out.push(m)) }
+/* Sąsiedzi wg rzeczywistego obrysu kawałków (nie wg zapasu siatki) i styk końców ścian w węźle lub w T. */
+function nbb(bb,fn){ if(!bb||bb[0]>bb[2])return; for(const n of gq(bb)){ const d=cache.get(n); if(d&&d.bb&&d.bb[0]<=bb[2]+1&&bb[0]<=d.bb[2]+1&&d.bb[1]<=bb[3]+1&&bb[1]<=d.bb[3]+1)fn(n) } }
+const dseg=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2));return Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1])};
+const touches=(A,B)=>A.length>1&&B.length>1&&(dseg(A[0],B[0],B[1])<2||dseg(A[1],B[0],B[1])<2||dseg(B[0],A[0],A[1])<2||dseg(B[1],A[0],A[1])<2);
+function dropCl(id,out){ const k=CLM.get(id); CLM.delete(id); if(k!==undefined)dropKey(k,out) }
+function sync(){ ensureDoc(); const t0=performance.now(), touched=new Set(), alive=new Set(), ch=[], rem=[], ts={};
+ for(const k in TY())ts[k]=hs(JSON.stringify(TY()[k]));
+ for(const el of S.elements){ alive.add(el.id); const sig=ts[el.type]+'|'+JSON.stringify([el.params,el.guide,el.s,el.host,el.refs,el.prof]), c=cache.get(el.id); if(!c||c.sig!==sig)ch.push([el,sig]) }
+ for(const id of cache.keys())if(!alive.has(id))rem.push(id);
+ if(!ch.length&&!rem.length){ PERF={raw:0,join:0,edges:0}; lastBuilt=0; lastMs=performance.now()-t0; return }
+ ELM.clear(); HB.clear(); for(const el of S.elements){ ELM.set(el.id,el); if(el.host)(HB.get(el.host)||HB.set(el.host,[]).get(el.host)).push(el.id) }
+ const RD=new Set(), JD=new Set(), OG=new Map(), seeds=[], nearOf=(gb,fn)=>{ for(const n of gq(gb))fn(n) };
+ for(const id of rem){ const c=cache.get(id); gset(id,c.gb,null); if(c.g){scene.remove(c.g);disp(c.g)} cache.delete(id); dropCl(id,seeds);
+  if(c.host&&ELM.has(c.host))RD.add(c.host); nbb(c.bb,n=>JD.add(n)); nearOf(c.gb,n=>{const o=ELM.get(n); if(c.type==="wall"&&o&&o.type==="wall"&&touches(c.gd||[],o.guide))RD.add(n)}) }
+ for(const [el,sig] of ch){ let c=cache.get(el.id); if(!c){c={sig,gb:null,ps:null,rp:null,g:null,area:0,vol:0,r:null,host:undefined,type:el.type};cache.set(el.id,c)}
+  c.sig=sig; const og=c.gb, ng=gbOf(el); OG.set(el.id,og); gset(el.id,og,ng); c.gb=ng; RD.add(el.id);
+  if(el.host&&ELM.has(el.host))RD.add(el.host); if(c.host&&ELM.has(c.host))RD.add(c.host); for(const h of HB.get(el.id)||[])RD.add(h);
+  if(el.type==="wall")for(const g of [og,ng])nearOf(g,n=>{const o=ELM.get(n); if(o&&o.id!==el.id&&o.type==="wall"&&(touches(el.guide,o.guide)||touches(c.gd||[],o.guide)))RD.add(n)}) }
+ for(const id of RD){ const c=cache.get(id), el=ELM.get(id); if(!c||!el||OG.has(id))continue; const og=c.gb, ng=gbOf(el); OG.set(id,og); gset(id,og,ng); c.gb=ng }   // okna na przesuniętej ścianie
+ const t1=performance.now();
+ for(const id of RD){ const c=cache.get(id), el=ELM.get(id); if(!c||!el)continue; const T=TY()[el.type], r=resolve(el); VOL=0;AREA=0;
+  const ps=PG[T.gen]?PG[T.gen](el,r,T):null; if(c.g){scene.remove(c.g);disp(c.g);c.g=null}
+  const obb=c.bb; c.r=r; c.ps=ps; c.bb=ps&&bbox(ps); c.gd=el.guide.map(p=>p.slice()); c.area=AREA; c.host=el.host; c.type=el.type; c.rp=null; c.vol=0;
+  c.sol=null; if(!ps){ const sl=SOLG(el,r,T); if(sl){ const [g2,v2]=meshFromSolids(sl,id); c.sol=sl; c.g=g2; c.vol=v2; c.area=AREA; scene.add(g2) } else{ c.g=build(el,r); c.vol=VOL; c.area=AREA; scene.add(c.g) } }
+  touched.add(id); JD.add(id); nbb(obb,n=>JD.add(n)); nbb(c.bb,n=>JD.add(n)) }
+ const t2=performance.now();
+ for(const id of JD){ const c=cache.get(id), el=ELM.get(id); if(!c||!el||!c.ps)continue; if(c.g){scene.remove(c.g);disp(c.g)}
+  const rp=resolvePieces(el,c,gq(c.gb)), [g,v]=meshFromPieces(rp,id); c.rp=rp; c.g=g; c.vol=v; scene.add(g); touched.add(id) }
+ const t3=performance.now(), q=[...JD,...seeds], done=new Set();
+ while(q.length){ const s=q.pop(), cs=cache.get(s); if(done.has(s)||!cs||!cs.ps||!cs.rp)continue;
+  const comp=[s], seen=new Set([s]);
+  for(let i=0;i<comp.length;i++){ const a=cache.get(comp[i]); for(const n of gq(a.gb)){ if(seen.has(n))continue; const b=cache.get(n); if(!b||!b.ps||!b.rp)continue; const A=a.bb, B=b.bb;
+    if(A[0]<=B[2]+1&&B[0]<=A[2]+1&&A[1]<=B[3]+1&&B[1]<=A[3]+1){seen.add(n);comp.push(n)} } }
+  comp.forEach(m=>done.add(m)); comp.sort((x,y)=>x-y); const key=comp.join(',');
+  for(const m of comp){ const ok=CLM.get(m); if(ok!==undefined&&ok!==key)dropKey(ok,q); CLM.set(m,key) }
+  dropKey(key,[]); const list=[]; for(const m of comp)for(const p of cache.get(m).rp)list.push(p);
+  const pts=edgesOf(list), arr=new Float32Array(pts.length*3); pts.forEach((p,i)=>{arr[3*i]=p.x;arr[3*i+1]=p.y;arr[3*i+2]=p.z});
+  const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.BufferAttribute(arr,3)); const obj=new THREE.LineSegments(gg,EM); scene.add(obj); CL.set(key,{obj,members:comp}) }
+ if(touched.size)fv++; PERF={raw:t2-t1,join:t3-t2,edges:performance.now()-t3}; lastBuilt=touched.size; lastMs=performance.now()-t0; }
+
+/* ========== 5. HISTORIA (cofnij/ponów) i zapis ========== */
+let hist=[],hi=-1,sel=null;
+function commit(){ ensureDoc(); hist=hist.slice(0,hi+1); hist.push(JSON.stringify(S)); hi=hist.length-1; try{localStorage.setItem("bim-next",hist[hi])}catch(e){} refresh(); }
+function restore(i){ if(i<0||i>=hist.length)return; hi=i; S=JSON.parse(hist[i]); sel=null; refresh(); }
+const add=o=>{S.elements.push({id:++S.n,params:{},guide:[],...o});commit()};
+
+/* ========== 6. WIDOK = kamera + płaszczyzna cięcia + zapytanie (te same elementy) ========== */
+const vp=document.getElementById("vp"), R=new THREE.WebGLRenderer({antialias:true,stencil:true}); R.localClippingEnabled=false; vp.prepend(R.domElement);
+const dark=matchMedia("(prefers-color-scheme:dark)").matches; R.setClearColor(dark?0x12151b:0xeef0f3);
+scene.add(new THREE.AmbientLight(0xffffff,.75)); const dl=new THREE.DirectionalLight(0xffffff,.6); dl.position.set(-3,-5,8); scene.add(dl);
+const grid=new THREE.GridHelper(40000,40,0x8890a0,dark?0x2c3240:0xcfd4dd); grid.rotation.x=Math.PI/2; grid.position.set(4000,3000,-2); scene.add(grid);
+const c3=new THREE.PerspectiveCamera(45,1,100,3e6), c2=new THREE.OrthographicCamera(-1,1,1,-1,-1e6,1e6); c3.up.set(0,0,1);
+const V={az:-.8,el:.5,d:17000,ext:6500,t:new THREE.Vector3(4000,3000,1200)}; let view="3d",tool="select",cam=c3,cutV=1200,dirty=true;
+const cutCfg={plan:[0,3500,1200],sec:[0,6000,3000]};
+function place(){ const w=vp.clientWidth,h=vp.clientHeight,a=w/h; R.setPixelRatio(devicePixelRatio); R.setSize(w,h,false); const t=V.t;
+ if(view==="3d"){cam=c3;c3.aspect=a;c3.position.set(t.x+V.d*Math.cos(V.el)*Math.sin(V.az),t.y-V.d*Math.cos(V.el)*Math.cos(V.az),t.z+V.d*Math.sin(V.el));c3.up.set(0,0,1);c3.lookAt(t);c3.updateProjectionMatrix()}
+ else{cam=c2;c2.left=-V.ext*a;c2.right=V.ext*a;c2.top=V.ext;c2.bottom=-V.ext;
+  if(view==="plan"){c2.position.set(t.x,t.y,1e5);c2.up.set(0,1,0)}else{c2.position.set(t.x,-1e5,t.z);c2.up.set(0,0,1)} c2.lookAt(t.x,view==="plan"?t.y:0,view==="plan"?0:t.z);c2.updateProjectionMatrix()}
+ R.clippingPlanes=view==="plan"?[new THREE.Plane(new THREE.Vector3(0,0,-1),cutV)]:view==="sec"?[new THREE.Plane(new THREE.Vector3(0,1,0),-cutV)]:[]; grid.visible=view!=="sec"; dirty=true; showHandles(); annot(); capPlace(); fills(); }
+function setView(v){ view=v; document.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ const k=$("#cut"); k.style.visibility=$("#cutv").style.visibility=v==="3d"?"hidden":"visible"; if(v!=="3d"){const c=cutCfg[v];k.min=c[0];k.max=c[1];k.value=cutV=c[2]} place(); hud(); }
+const $=s=>document.querySelector(s);
+$("#cut").oninput=e=>{cutV=+e.target.value;$("#cutv").textContent=cutV+" mm";place()};
+document.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+
+/* ========== 7. INTERAKCJA: jedna płaszczyzna robocza, jedno narzędzie „Rysuj typ X”, inferencje ========== */
+const RC=new THREE.Raycaster(), GP=new THREE.Plane(new THREE.Vector3(0,0,1),0); let pend=[],cur=null;
+const prev=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x1f5fd6})); prev.frustumCulled=false; scene.add(prev);
+const selH=new THREE.Box3Helper(new THREE.Box3(),0x1f5fd6); selH.visible=false; scene.add(selH);
+function ndc(e){const r=R.domElement.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)}
+function ground(e,skip,raw){ RC.setFromCamera(ndc(e),cam); const p=new THREE.Vector3(); if(!RC.ray.intersectPlane(GP,p))return null; if(raw)return[p.x,p.y];
+ let q=[Math.round(p.x/100)*100,Math.round(p.y/100)*100];                                     // siatka 100 mm
+ for(const el of S.elements) if(el.id!==skip) for(const g of el.guide) if(Math.hypot(g[0]-p.x,g[1]-p.y)<(view==="3d"?250:V.ext/40)) q=[g[0],g[1]];   // snap do punktów
+ return q; }
+function hostAt(p){ let best=null,bd=500; for(const w of S.elements){ if(w.type!=="wall")continue; const [a,b]=w.guide,L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const s=((p[0]-a[0])*(b[0]-a[0])+(p[1]-a[1])*(b[1]-a[1]))/L, d=Math.abs(((p[0]-a[0])*(b[1]-a[1])-(p[1]-a[1])*(b[0]-a[0]))/L);
+  if(s>0&&s<L&&d<bd){bd=d;best={id:w.id,s:Math.round(s/50)*50}} } return best; }
+function finish(){ const TT=tool!=="select"&&TY()[tool]; if(TT&&(TT.kind==="poly"&&pend.length>=3||TT.chain&&pend.length>=2))add({type:tool,guide:pend}); pend=[]; drawPrev(); }
+function click(e){ const p=ground(e); if(p)clickAt(p) }
+function clickAt(p){ const T=TY()[tool];
+ if(T.kind==="point")add({type:tool,guide:[p]});
+ else if(T.kind==="host"){const h=hostAt(p); if(h)add({type:tool,host:h.id,s:h.s}); else $("#hud").textContent="Kliknij blisko ściany – okno/drzwi mają hosta."}
+ else if(T.kind==="secline"){ pend.push(p); if(pend.length===2){ const A2=pend[0], B2=pend[1]; pend=[]; newSection(A2,B2) } drawPrev() }
+ else if(T.kind==="ann"){ const h=annHost(p), sy=h&&symFor(h.type), a=h&&ancEl(h); if(h&&sy&&a)add({type:tool,sym:sy.id,on:h.id,off:[p[0]-a[0],p[1]-a[1]]}); else add({type:tool,sym:"note",guide:[p],params:{text:"Opis"}}) }
+ else if(T.kind==="dim"){pend.push(p);if(pend.length===2){add({type:tool,refs:pend.map(refOf)});pend=[]}}
+ else if(T.kind==="line"&&!T.chain){ if(!pend.length)pend=[p]; else{add({type:tool,guide:[pend[0],p]});pend=tool==="wall"?[p]:[]} }
+ else pend.push(p); drawPrev(); }
+function drawPrev(){ const pts=pend.map(q=>new THREE.Vector3(q[0],q[1],20)); if(cur&&pend.length)pts.push(new THREE.Vector3(cur[0],cur[1],20)); prev.geometry.setFromPoints(pts); dirty=true; }
+/* Edycja ścieżki (uchwyty punktów guide) i przesuwanie elementów: zmieniają tylko dane, geometrię przelicza graf. */
+const hg=new THREE.Group(), hGeo=new THREE.BoxGeometry(1,1,1), hMat=new THREE.MeshBasicMaterial({color:0x1f5fd6,depthTest:false,transparent:true}); scene.add(hg); let mv=null;
+function showHandles(){ hg.clear(); if(PM)return; const el=sel&&EL(sel); if(!el||view==="sec")return; const sz=view==="3d"?V.d*.012:V.ext*.03;
+ handlesOf(el).forEach((h,i)=>{ const m=new THREE.Mesh(hGeo,hMat); m.scale.setScalar(sz); m.position.set(h.p[0],h.p[1],60); m.renderOrder=9; m.userData.h=i; hg.add(m) }); dirty=true; }
+function selDown(e){ gDown(e,GLS) }
+function moveDrag(e){ gMove(e,GLS) }
+function refOf(p){for(const el of S.elements)for(let i=0;i<el.guide.length;i++)if(el.guide[i][0]===p[0]&&el.guide[i][1]===p[1])return{id:el.id,i};return p}   // wymiar trzyma referencje do punktów, nie liczby
+function pick(e){ RC.setFromCamera(ndc(e),cam); const sp=RC.intersectObjects(ag.children)[0]; if(sp&&sp.object.userData.eid){sel=sp.object.userData.eid;refresh();return}
+ const hit=RC.intersectObjects([...cache.values()].map(c=>c.g),true).find(h=>true); if(!hit){sel=null;refresh();return}
+ let o=hit.object; while(o&&!o.userData.id)o=o.parent; sel=o?o.userData.id:null; refresh(); }
+let drag=null; const cv=R.domElement; cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{ if(PM&&e.button===0){pmDown(e);return} if(e.button===2||e.button===1){drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)} else if(e.button===0){ if(tool==="select")selDown(e); else if(view!=="sec")click(e); else $("#hud").textContent="W przekroju można zaznaczać; rysuj w rzucie lub 3D."} };
+cv.onpointerup=()=>{ if(PM)pmUp(); drag=null; const m=mv&&mv.m; mv=null; if(m)commit()};
+cv.onpointermove=e=>{ if(!drag&&view!=="sec"&&!PM){const q0=ground(e,0,true); if(q0)crd(q0)} if(PM&&!drag){pmMove(e);return} if(mv){moveDrag(e);return} if(drag){ const dx=e.clientX-drag.x,dy=e.clientY-drag.y; drag={x:e.clientX,y:e.clientY};
+   if(view==="3d"&&!e.shiftKey){V.az-=dx*.007;V.el=Math.max(-1.4,Math.min(1.5,V.el+dy*.007))}
+   else{ const k=(view==="3d"?V.d*.0009:V.ext*2/cv.clientHeight); if(view==="3d"){const s=Math.sin(V.az),c=Math.cos(V.az);V.t.x-=(dx*c)*k;V.t.y-=(dx*s)*k;V.t.z+=dy*k}
+    else{V.t.x-=dx*k;if(view==="plan")V.t.y+=dy*k;else V.t.z+=dy*k} }
+   place(); return }
+ if(tool!=="select"&&view!=="sec"){cur=ground(e);if(cur)crd(cur);drawPrev()} };
+cv.onwheel=e=>{e.preventDefault();const f=Math.exp(e.deltaY*.001);V.d*=f;V.ext*=f;place()};
+cv.ondblclick=e=>{ if(PM){pmDbl(e);return} { const w=sel&&EL(sel); if(tool==="select"&&w&&w.type==="wall"&&pickEl(e)===w.id){ enterProfile(w); return } } if(tool==="wall"){pend=[];drawPrev();return} if(TY()[tool]&&TY()[tool].chain){finish();return}
+ const el=sel&&EL(sel); if(tool!=="select"||!el||view==="sec"||!(TY()[el.type].kind==="poly"||TY()[el.type].chain))return;      // wielokąt: dodaj/usuń wierzchołek
+ RC.setFromCamera(ndc(e),cam); const hh=RC.intersectObjects(hg.children)[0], g=el.guide;
+ if(hh){ if(g.length>(TY()[el.type].chain?2:3)){g.splice(hh.object.userData.h,1);commit()} return }
+ const p=ground(e,0,true); if(!p)return; let bi=-1,bd=view==="3d"?500:V.ext/20;
+ g.forEach((a,i)=>{ if(TY()[el.type].chain&&i===g.length-1)return; const b=g[(i+1)%g.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1]); if(d<bd){bd=d;bi=i}});
+ if(bi>=0){g.splice(bi+1,0,[Math.round(p[0]/100)*100,Math.round(p[1]/100)*100]);commit()} };
+addEventListener("keydown",e=>{ if(e.target.tagName==="INPUT")return; if(PM&&pmKey(e))return; if(e.key==="Enter")finish(); if(e.key==="Escape"){pend=[];tool="select";tools();drawPrev();hud();docRender()}
+ if((e.key==="Delete"||e.key==="Backspace")&&sel){S.elements=S.elements.filter(x=>x.id!==sel&&x.host!==sel&&x.on!==sel);sel=null;commit()}
+ if(e.ctrlKey&&e.key==="z"){e.preventDefault();restore(hi-1)} if(e.ctrlKey&&e.key==="y")restore(hi+1) });
+addEventListener("resize",place);
+
+/* ========== 8. PANELE: narzędzia, właściwości (instancja + typ), zestawienie ========== */
+function sched(){ const g={}; for(const el of S.elements){const c=cache.get(el.id),T=TY()[el.type]; if(T.kind==="dim"||T.kind==="ann")continue; const a=g[T.name]||(g[T.name]={n:0,l:0,a:0,v:0}); a.n++; a.l+=T.kind==="line"?glen(el.guide)/1000:0; a.a+=c.area; a.v+=c.vol/1e9}
+ $("#sched").innerHTML=`<table><tr><th>Typ</th><th>szt.</th><th>dł. m</th><th>pow. m²</th><th>obj. m³</th></tr>`+Object.entries(g).map(([k,a])=>`<tr><td>${k}</td><td>${a.n}</td><td>${a.l?a.l.toFixed(1):"–"}</td><td>${a.a?a.a.toFixed(1):"–"}</td><td>${a.v.toFixed(2)}</td></tr>`).join("")+`</table><p class="mu">Ilości liczone z geometrii, nie wpisywane.</p>`; }
+function refresh(){ sync(); selH.visible=false; if(sel&&cache.get(sel)){selH.box.setFromObject(cache.get(sel).g);selH.visible=true}
+ props(); sched(); showHandles(); annot(); fills(); docRender(); shell(); $("#undo").disabled=hi<=0; $("#redo").disabled=hi>=hist.length-1;
+ if(lastBuilt)$("#calc").textContent=`Przeliczono ${lastBuilt} z ${S.elements.length} elementów w ${lastMs.toFixed(1)} ms (reszta z cache)`; dirty=true; }
+
+/* ========== 8b. ADNOTACJE: wymiary (referencje do punktów modelu) i etykiety (szablony z parametrów) ========== */
+const LAB={wall:'{name} {tt} mm · {area:1} m²',column:'{name} {w}×{d}',beam:'{name} {w}×{d}',steel:'{name} {w}×{d}',rafter:'{name} {w}×{d} co {step}',window:'{name} {w}×{h}',door:'{name} {w}×{h}',slab:'{name} {area:1} m²',roof:'{name} {ang}° · {area:0} m²',posts:'{name} co {step}'};
+const tag=el=>{const T=TY()[el.type],c=cache.get(el.id),v={...c.r,name:T.name,tt:T.layers?T.layers.reduce((s,l)=>s+l.t,0):0,area:c.area,len:glen(el.guide)/1000};
+ return (LAB[el.type]||'{name}').replace(/[{]([a-z]+)(?::([0-9]))?[}]/g,(m,k,n)=>!(k in v)?m:(n!==undefined&&typeof v[k]==='number'?v[k].toFixed(+n):v[k]))};
+const TX=new Map(), ag=new THREE.Group(), dmat=new THREE.LineBasicMaterial({color:0x2f6fe8,depthTest:false,transparent:true}); scene.add(ag); let showLbl=true;
+function sprite(text,pos,h,eid){ let t=TX.get(text); if(!t){ const c=document.createElement('canvas'),x=c.getContext('2d'),F='600 38px system-ui,sans-serif'; x.font=F; const w=Math.ceil(x.measureText(text).width)+20; c.width=w;c.height=54; x.font=F;
+  x.fillStyle=dark?'rgba(26,30,38,.88)':'rgba(255,255,255,.88)'; x.fillRect(0,0,w,54); x.fillStyle=dark?'#e5e8ef':'#1b2230'; x.textBaseline='middle'; x.fillText(text,10,29);
+  t={m:new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}),a:w/54}; TX.set(text,t) }
+ const s=new THREE.Sprite(t.m); s.scale.set(h*t.a,h,1); s.position.copy(pos); s.renderOrder=20; s.userData.eid=eid; ag.add(s); }
+const dpt=r=>Array.isArray(r)?r:(EL(r.id)||{guide:[]}).guide[r.i];
+function anch(el){ const z=view==="3d"?1500:60; if(el.host){const h=EL(el.host); if(!h)return null; const [a,b]=h.guide,an=Math.atan2(b[1]-a[1],b[0]-a[0]); return new THREE.Vector3(a[0]+Math.cos(an)*el.s,a[1]+Math.sin(an)*el.s,z)}
+ if(!el.guide.length)return null; const n=el.guide.length; return new THREE.Vector3(el.guide.reduce((s,p)=>s+p[0],0)/n,el.guide.reduce((s,p)=>s+p[1],0)/n,z) }
+function annot(){ ag.clear(); dirty=true; if(view==="sec")return; const h=view==="3d"?V.d*.025:V.ext*.05, z=view==="3d"?1500:60;
+ for(const el of S.elements){ const T=TY()[el.type];
+  if(T.kind==="dim"){ const a=dpt(el.refs[0]),b=dpt(el.refs[1]); if(!a||!b)continue; const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy); if(L<1)continue; const nx=dy/L*1400,ny=-dx/L*1400, P=(p,k)=>new THREE.Vector3(p[0]+(k?nx:0),p[1]+(k?ny:0),z);
+   ag.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([P(a,0),P(a,1),P(b,0),P(b,1),P(a,1),P(b,1)]),dmat)); sprite(Math.round(L)+' mm',new THREE.Vector3((a[0]+b[0])/2+nx,(a[1]+b[1])/2+ny,z),h,el.id) }
+  else if(showLbl&&cache.get(el.id)){ const p=anch(el); if(p)sprite(tag(el),p,h*.8,el.id) } } }
+
+/* ========== 8c. WYPEŁNIENIA PRZEKROJU: bufor szablonowy zamyka bryły na płaszczyźnie cięcia, kreskowanie = tekstura ========== */
+const SO=(s,op)=>new THREE.MeshBasicMaterial({side:s,colorWrite:false,depthWrite:false,depthTest:false,stencilWrite:true,stencilFunc:THREE.AlwaysStencilFunc,stencilFail:op,stencilZFail:op,stencilZPass:op});
+const sInc=SO(THREE.BackSide,THREE.IncrementWrapStencilOp), sDec=SO(THREE.FrontSide,THREE.DecrementWrapStencilOp);
+const hc=document.createElement('canvas'); hc.width=hc.height=32; {const x=hc.getContext('2d'); x.fillStyle=dark?'#3a4150':'#c9ced8'; x.fillRect(0,0,32,32); x.strokeStyle=dark?'#8a92a6':'#2a2f3a'; x.lineWidth=2; x.beginPath(); x.moveTo(0,32); x.lineTo(32,0); x.moveTo(-16,16); x.lineTo(16,-16); x.moveTo(16,48); x.lineTo(48,16); x.stroke()}
+const ht=new THREE.CanvasTexture(hc); ht.wrapS=ht.wrapT=THREE.RepeatWrapping; ht.repeat.set(500,500);
+const KP=THREE.KeepStencilOp, cap=new THREE.Mesh(new THREE.PlaneGeometry(1e5,1e5),new THREE.MeshBasicMaterial({map:ht,side:THREE.DoubleSide,stencilWrite:true,stencilRef:0,stencilFunc:THREE.NotEqualStencilFunc,stencilFail:KP,stencilZFail:KP,stencilZPass:KP,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+cap.visible=false; cap.renderOrder=5; scene.add(cap);
+function capPlace(){ cap.visible=view!=="3d"; if(view==="plan"){cap.rotation.set(0,0,0);cap.position.set(V.t.x,V.t.y,cutV)} else{cap.rotation.set(Math.PI/2,0,0);cap.position.set(V.t.x,cutV,V.t.z)} }
+function draw(){ if(view==="3d"){R.autoClear=true;R.render(scene,cam);return}
+ R.autoClear=false; R.clear(); const hid=[]; scene.traverse(o=>{if((o.isLine||o.isSprite)&&o.visible){o.visible=false;hid.push(o)}});
+ const nc=[...cache.values()].map(c=>c.g).filter(g=>g.userData.nc); nc.forEach(g=>g.visible=false); hg.visible=false; cap.visible=false; fg.visible=false;     // otwarte powierzchnie (dach) nie wchodzą do zliczania
+ scene.overrideMaterial=sInc; R.render(scene,cam); scene.overrideMaterial=sDec; R.render(scene,cam); scene.overrideMaterial=null;
+ hid.forEach(o=>o.visible=true); nc.forEach(g=>g.visible=true); hg.visible=true; cap.visible=true; fg.visible=true; R.render(scene,cam); }
+
+/* ===== KRAWEDZIE I WYPEŁNIENIA Z OBRYSU SUMY MATERIAŁU =====
+   Linie nie są rysowane na kawałkach, tylko na brzegu sumy kawałków tego samego materiału (anulowanie przeciwnych krawędzi).
+   Dlatego podziały geometrii wewnątrz jednego materiału są niewidoczne, a granice między różnymi materiałami zostają. */
+let EG=null, fv=0;
+function bnd(polys){ const V=[], E=[], H=new Map(); polys.forEach(P=>P.forEach(q=>V.push(q))); const big=V.length>120; if(big)V.forEach(q=>gput(H,q));
+ for(const P of polys)for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], dx=b[0]-a[0], dy=b[1]-a[1], L2=dx*dx+dy*dy; if(L2<1e-6)continue; const L=Math.sqrt(L2), ts=[0,1];
+  for(const v of (big?near(H,a,b):V)){ const t=((v[0]-a[0])*dx+(v[1]-a[1])*dy)/L2; if(t>1e-4&&t<1-1e-4&&Math.abs((v[0]-a[0])*dy-(v[1]-a[1])*dx)/L<.3)ts.push(t) }
+  ts.sort((m,n)=>m-n); for(let k=0;k<ts.length-1;k++) if(ts[k+1]-ts[k]>1e-4)E.push([[a[0]+dx*ts[k],a[1]+dy*ts[k]],[a[0]+dx*ts[k+1],a[1]+dy*ts[k+1]]]) }
+ const key=p=>Math.round(p[0]*2)+','+Math.round(p[1]*2), M=new Set(E.map(e=>key(e[0])+'>'+key(e[1])));
+ return E.filter(e=>!M.has(key(e[1])+'>'+key(e[0]))) }
+function subSame(R,S){ const out=[], big=S.length>48, HS=new Map(); if(big)for(const s of S)eput(HS,s); for(const e of R){ const dx=e[1][0]-e[0][0], dy=e[1][1]-e[0][1], L2=dx*dx+dy*dy, L=Math.sqrt(L2)||1, cov=[];
+  for(const s of (big?nearE(HS,e):S)){ const sx=s[1][0]-s[0][0], sy=s[1][1]-s[0][1]; if(Math.abs(dx*sy-dy*sx)/(L*(Math.hypot(sx,sy)||1))>.01||dx*sx+dy*sy<=0)continue; if(Math.abs((s[0][0]-e[0][0])*dy-(s[0][1]-e[0][1])*dx)/L>.3)continue;
+   const t0=((s[0][0]-e[0][0])*dx+(s[0][1]-e[0][1])*dy)/L2, t1=((s[1][0]-e[0][0])*dx+(s[1][1]-e[0][1])*dy)/L2; cov.push([Math.max(0,Math.min(t0,t1)),Math.min(1,Math.max(t0,t1))]) }
+  cov.sort((a,b)=>a[0]-b[0]); let t=0; const P=u=>[e[0][0]+dx*u,e[0][1]+dy*u];
+  for(const c of cov){ if(c[1]<=t)continue; if(c[0]>t+1e-4)out.push([P(t),P(c[0])]); t=Math.max(t,c[1]) } if(t<1-1e-4)out.push([P(t),e[1]]) } return out }
+function edgesOf(list){ const G={}, pts=[], V=(p,z)=>new THREE.Vector3(p[0],p[1],z);
+ for(const p of list){ if(p.al<1)continue; (G[p.c]||(G[p.c]=[])).push(p) }
+ for(const k in G){ const ps=G[k], zs=[...new Set(ps.flatMap(p=>[Math.round(p.z0*2)/2,Math.round(p.z1*2)/2]))].sort((a,b)=>a-b), bands=[]; ps.forEach((p,i)=>{p._i=i});
+  for(let i=0;i<zs.length-1;i++){ const cv=ps.filter(p=>p.z0<=zs[i]+.25&&p.z1>=zs[i+1]-.25), ky=cv.map(p=>p._i).join(','), L=bands[bands.length-1];
+   if(L&&cv.length&&L.key===ky)L.b=zs[i+1]; else bands.push({a:zs[i],b:zs[i+1],key:ky,cv}) }      // sąsiednie pasy o tym samym składzie = jeden pas
+  const B=bands.map(x=>x.cv.length?bnd(x.cv.map(p=>p.poly)):[]);
+  B.forEach((R,i)=>{ const a=bands[i].a, b=bands[i].b;
+   for(const e of subSame(R,B[i+1]||[]))pts.push(V(e[0],b),V(e[1],b));        // poziome: tylko tam, gdzie nie ma spółpłaszczyznowej kontynuacji
+   for(const e of subSame(R,B[i-1]||[]))pts.push(V(e[0],a),V(e[1],a));
+   const EN=new Map(); for(const f of R){const k=vk(f[1]);(EN.get(k)||EN.set(k,[]).get(k)).push(f)}
+   for(const e of R){ const s=e[0], inc=EN.get(vk(s))||[]; let cr=inc.length!==1;                  // pionowe: tylko prawdziwe załomy
+    if(!cr){ const f=inc[0], ax=f[1][0]-f[0][0], ay=f[1][1]-f[0][1], bx=e[1][0]-s[0], by=e[1][1]-s[1]; cr=Math.abs(ax*by-ay*bx)/((Math.hypot(ax,ay)*Math.hypot(bx,by))||1)>.08||ax*bx+ay*by<0 }
+    if(cr)pts.push(V(s,a),V(s,b)) } }) }
+ return pts }
+/* Siatka przestrzenna: szukanie wierzcholkow/krawedzi tylko w sasiednich komorkach zamiast w calym modelu. */
+const GC=800, vk=p=>Math.round(p[0])+','+Math.round(p[1]);
+function gcells(a,b,fn){ const x0=Math.floor((Math.min(a[0],b[0])-1)/GC), x1=Math.floor((Math.max(a[0],b[0])+1)/GC), y0=Math.floor((Math.min(a[1],b[1])-1)/GC), y1=Math.floor((Math.max(a[1],b[1])+1)/GC); for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++)fn((i+32768)*65536+j+32768) }
+function gput(H,q){ const k=(Math.floor(q[0]/GC)+32768)*65536+Math.floor(q[1]/GC)+32768; (H.get(k)||H.set(k,[]).get(k)).push(q) }
+function near(H,a,b){ const out=[]; gcells(a,b,k=>{const l=H.get(k); if(l)for(const q of l)out.push(q)}); return out }
+function eput(H,s){ gcells(s[0],s[1],k=>{(H.get(k)||H.set(k,[]).get(k)).push(s)}) }
+function nearE(H,e){ const set=new Set(); gcells(e[0],e[1],k=>{const l=H.get(k); if(l)l.forEach(s=>set.add(s))}); return set }
+/* Wypełnienia przekroju/rzutu: każda warstwa osobno (kolor + własne kreskowanie), z kawałków, nie z bufora szablonowego. */
+const fg=new THREE.Group(), HT={}; scene.add(fg); let fk='';
+function hmat(c,h){ const k=c+h; if(!HT[k]){ const cv=document.createElement('canvas'); cv.width=cv.height=32; const x=cv.getContext('2d'); x.fillStyle='#'+new THREE.Color(c).getHexString(); x.fillRect(0,0,32,32);
+  x.strokeStyle='rgba(20,24,32,.7)'; x.fillStyle='rgba(20,24,32,.7)'; x.lineWidth=1.5; x.beginPath();
+  if(h==='diag'||h==='cross'){x.moveTo(0,32);x.lineTo(32,0);x.moveTo(-16,16);x.lineTo(16,-16);x.moveTo(16,48);x.lineTo(48,16)}
+  if(h==='cross'){x.moveTo(0,0);x.lineTo(32,32);x.moveTo(-16,16);x.lineTo(16,48);x.moveTo(16,-16);x.lineTo(48,16)}
+  if(h==='zig'){x.moveTo(0,10);x.lineTo(8,22);x.lineTo(16,10);x.lineTo(24,22);x.lineTo(32,10)}
+  x.stroke(); if(h==='dots'){x.fillRect(7,7,3,3);x.fillRect(23,19,3,3)}
+  const t=new THREE.CanvasTexture(cv); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(1/150,1/150);
+  HT[k]=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}) } return HT[k] }
+function fills(){ const key=view+'|'+cutV+'|'+fv; if(key===fk)return; fk=key; fg.clear(); dirty=true; if(view==='3d')return; const sec=view==='sec', G={};
+ for(const el of S.elements){ const c=cache.get(el.id); if(!c||!c.rp)continue;
+  for(const p of c.rp){ if(p.al<1)continue; let poly=null;
+   if(!sec){ if(p.z0<cutV&&p.z1>cutV)poly=p.poly }
+   else{ const xs=[]; p.poly.forEach((a,i)=>{const b=p.poly[(i+1)%p.poly.length]; if((a[1]-cutV)*(b[1]-cutV)<=0&&a[1]!==b[1])xs.push(a[0]+(b[0]-a[0])*(cutV-a[1])/(b[1]-a[1]))});
+    if(xs.length>1){const x0=Math.min(...xs), x1=Math.max(...xs); if(x1-x0>.5)poly=[[x0,p.z0],[x1,p.z0],[x1,p.z1],[x0,p.z1]]} }
+   if(!poly)continue; const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(poly.map(q=>new THREE.Vector2(q[0],q[1])))),hmat(p.c,p.h||'diag'));
+   if(sec){m.rotation.x=Math.PI/2;m.position.y=cutV+.5}else m.position.z=cutV-.5; fg.add(m); (G[p.c]||(G[p.c]=[])).push(poly) } }
+ const pts=[]; for(const c in G)for(const e of bnd(G[c])){ if(sec)pts.push(new THREE.Vector3(e[0][0],cutV+.4,e[0][1]),new THREE.Vector3(e[1][0],cutV+.4,e[1][1])); else pts.push(new THREE.Vector3(e[0][0],e[0][1],cutV-.4),new THREE.Vector3(e[1][0],e[1][1],cutV-.4)) }
+ fg.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),EM)) }
+/* Narożnik dwóch ścian pod dowolnym kątem: końce obu ścian cięte tą samą płaszczyzną (dwusieczna). Zwraca [przedłużenie, nachylenie cięcia]. */
+function jn(el,end){ const p=el.guide[end], q=el.guide[1-end], L=Math.hypot(q[0]-p[0],q[1]-p[1])||1, dx=(q[0]-p[0])/L, dy=(q[1]-p[1])/L, ux=end?-dx:dx, uy=end?-dy:dy;
+ for(const oid of gq([p[0]-2,p[1]-2,p[0]+2,p[1]+2])){ const o=ELM.get(oid); if(!o||o.id===el.id||o.type!=="wall")continue; const [c,d]=o.guide, ox=d[0]-c[0], oy=d[1]-c[1], Lo=Math.hypot(ox,oy)||1, h0=Math.hypot(c[0]-p[0],c[1]-p[1])<2, h1=Math.hypot(d[0]-p[0],d[1]-p[1])<2;
+  if(!h0&&!h1)continue; const s=h0?1:-1, bx=dx+ox/Lo*s, by=dy+oy/Lo*s, bl=Math.hypot(bx,by); if(bl<.05)return[0,0];
+  const bu=(bx*ux+by*uy)/bl, bn=(-bx*uy+by*ux)/bl; return Math.abs(bn)<.05?[0,0]:[0,+(bu/bn).toFixed(4)] }
+ return [jext(el,end),0] }
+
+/* ========== TEST WYDAJNOŚCI: modele 90 / 360 / 1080 elementów (komórki: 4 ściany, 2 okna, słup, belka, strop) ========== */
+let PERF={};
+const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[a.length>>1]};
+const tm=(fn,n)=>{const r=[];for(let i=0;i<n;i++){const t=performance.now();fn();const d=performance.now()-t;r.push(d);if(d>400)break}return med(r)};
+function genModel(cells){ const cols=Math.ceil(Math.sqrt(cells)); S={n:0,types:DEFAULT_TYPES(),elements:[]}; const E=S.elements, id=()=>++S.n;
+ for(let k=0;k<cells;k++){ const ox=(k%cols)*7000, oy=Math.floor(k/cols)*7000, P=[[ox,oy],[ox+6000,oy],[ox+6000,oy+5000],[ox,oy+5000]], w=[];
+  P.forEach((p,i)=>{const e={id:id(),type:'wall',params:{},guide:[p.slice(),P[(i+1)%4].slice()]};w.push(e.id);E.push(e)});
+  E.push({id:id(),type:'window',params:{},guide:[],host:w[0],s:2000},{id:id(),type:'window',params:{},guide:[],host:w[2],s:3000},{id:id(),type:'column',params:{},guide:[[ox,oy]]},
+   {id:id(),type:'beam',params:{},guide:[[ox,oy+2500],[ox+6000,oy+2500]]},{id:id(),type:'slab',params:{},guide:P.map(q=>q.slice())}) } }
+const ROWS=[['Elementy','n'],['Kawałki (pryzmaty)','pieces'],['Siatki','meshes'],['Pełna budowa [ms]','build'],['  surowe kawałki','raw'],['  złączenia','join'],['  krawędzie','edges'],['Sync bez zmian [ms]','idle'],['Przesunięcie ściany: sync [ms] (cel < 50)','move'],['  z odświeżeniem UI [ms]','moveR'],['  przeliczonych elementów','moveN'],['Zmiana typu ściany: sync [ms]','type'],['  przeliczonych elementów','typeN'],['Przesunięcie okna: sync [ms]','win'],['Wypełnienia rzutu [ms]','fillsPlan'],['Render rzutu ze stencilem [ms]','drawPlan'],['Render 3D [ms] (cel < 16,7)','draw3d'],['Trójkąty 3D','tri'],['Wywołania rysowania','calls'],['Pamięć JS [MB]','mem']];
+function showPerf(res,msg){ const f=v=>typeof v==='number'?(v>=100?Math.round(v):+v.toFixed(1)):v;
+ $('#perfout').innerHTML='<h3>Test wydajności</h3><table><tr><th></th>'+res.map(r=>'<th>'+r.n+'</th>').join('')+'</tr>'+ROWS.map(([l,k])=>'<tr><td>'+l+'</td>'+res.map(r=>'<td>'+f(r[k])+'</td>').join('')+'</tr>').join('')+'</table><p class="mu">'+msg+'</p>'+(res.length?'<textarea readonly rows="3" onfocus="this.select()" style="width:100%;box-sizing:border-box">'+JSON.stringify(res)+'</textarea><button id="pcopy">Kopiuj wyniki (JSON)</button>':'');
+ const b=$('#pcopy'); if(b)b.onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(res))}catch(e){}}; try{localStorage.setItem('bim-perf',JSON.stringify(res))}catch(e){} }
+async function runPerf(){ const res=[], wait=()=>new Promise(r=>setTimeout(r,60)), keepS=JSON.stringify(S), keepV=view, gl=R.getContext(); sel=null; showPerf(res,'Start…');
+ try{ for(const cells of [10,40,120,240]){ const p=res[res.length-1]; if(p&&(p.build>4000||p.move>1500)){showPerf(res,'Przerwano: poprzedni rozmiar był już zbyt wolny.');break}
+   showPerf(res,'Liczenie modelu '+cells*9+' elementów…'); await wait();
+   S={n:0,types:DEFAULT_TYPES(),elements:[]}; setView('3d'); sync(); genModel(cells); const r={n:S.elements.length};
+   let t=performance.now(); sync(); r.build=performance.now()-t; r.raw=PERF.raw; r.join=PERF.join; r.edges=PERF.edges;
+   r.pieces=S.elements.reduce((s,e)=>s+(cache.get(e.id).rp?cache.get(e.id).rp.length:0),0); let m=0; scene.traverse(o=>{if(o.isMesh)m++}); r.meshes=m;
+   r.idle=tm(()=>sync(),5);
+   const w=S.elements[0]; let sg=1; r.move=tm(()=>{w.guide[1][0]+=100*sg; sg=-sg; sync()},5); r.moveN=lastBuilt;
+   r.moveR=tm(()=>{w.guide[1][0]+=100*sg; sg=-sg; refresh()},3);
+   let d=10; r.type=tm(()=>{S.types.wall.layers[1].t+=d; d=-d; sync()},3); r.typeN=lastBuilt;
+   const win=S.elements.find(e=>e.type==='window'); let s2=1; r.win=tm(()=>{win.s+=50*s2; s2=-s2; sync()},5);
+   const dr=()=>{draw();gl.finish()}; refresh(); r.draw3d=tm(dr,10); r.tri=R.info.render.triangles; r.calls=R.info.render.calls;
+   setView('plan'); r.fillsPlan=tm(()=>{fv++;fills()},3); r.drawPlan=tm(dr,5); setView('3d');
+   r.mem=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576):'–';
+   res.push(r); showPerf(res,'Zakończono '+r.n+' elementów.'); await wait() }
+  const L=res[res.length-1]; if(L)showPerf(res,'Największy model ('+L.n+'): przesunięcie ściany '+L.move.toFixed(0)+' ms, render 3D '+L.draw3d.toFixed(1)+' ms. Cele z koncepcji: < 50 ms i < 16,7 ms.');
+ }catch(e){ showPerf(res,'Błąd: '+e.message) }
+ finally{ S=JSON.parse(keepS); sel=null; setView(keepV); refresh() } }
+
+/* ========== 10b. BRYŁY WYPUKŁE: wspólna reprezentacja elementów nieprostopadłych do rzutu ==========
+   Bryła = wierzchołki + ściany (wielokąty) + kolor/kreskowanie. Dach, krokwie, słupki i profile (I) to zestawy takich brył.
+   Z tej samej reprezentacji powstają: siatka 3D, krawędzie, objętość/powierzchnia oraz przekroje i rzuty 2D
+   (przecięcie płaszczyzną, rzut/otoczka wypukła). Nowy kształt = nowy generator zwracający bryły, bez kodu per widok. */
+const v3a=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], v3s=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], v3m=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+function newell(v,fc){ let nx=0,ny=0,nz=0; for(let i=0;i<fc.length;i++){ const a=v[fc[i]], b=v[fc[(i+1)%fc.length]]; nx+=(a[1]-b[1])*(a[2]+b[2]); ny+=(a[2]-b[2])*(a[0]+b[0]); nz+=(a[0]-b[0])*(a[1]+b[1]) } return [nx,ny,nz] }
+function mkSolid(v,f,c,h){ const cen=[0,1,2].map(k=>v.reduce((s,p)=>s+p[k],0)/v.length); let z0=1e12,z1=-1e12; for(const p of v){z0=Math.min(z0,p[2]);z1=Math.max(z1,p[2])}
+ f=f.map(fc=>{ const n=newell(v,fc), q=[0,1,2].map(k=>fc.reduce((s,i)=>s+v[i][k],0)/fc.length); return n[0]*(q[0]-cen[0])+n[1]*(q[1]-cen[1])+n[2]*(q[2]-cen[2])<0?fc.slice().reverse():fc });   // ściany zawsze na zewnątrz
+ return {v,f,c,h:h||'plain',zmin:z0,zmax:z1} }
+function prism3(top,off,c,h){ const n=top.length, I=[...Array(n).keys()], v=[...top,...top.map(p=>v3a(p,off))], f=[I,I.map(i=>n+i)]; for(let i=0;i<n;i++)f.push([i,(i+1)%n,n+(i+1)%n,n+i]); return mkSolid(v,f,c,h) }
+const solidVol=s=>{ let V=0; for(const fc of s.f)for(let i=1;i<fc.length-1;i++){ const a=s.v[fc[0]], b=s.v[fc[i]], c=s.v[fc[i+1]]; V+=(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6 } return Math.abs(V) };
+const topArea=s=>s.f.reduce((a,fc)=>{ const n=newell(s.v,fc), l=Math.hypot(n[0],n[1],n[2])||1; return n[2]/l>.2?a+l/2:a },0);
+const PARTS={ ipe:r=>{ const w=r.w, d=r.d, f=r.tf||12, x=(r.tw||8)/2; return [[[-w/2,0],[w/2,0],[w/2,f],[-w/2,f]],[[-x,f],[x,f],[x,d-f],[-x,d-f]],[[-w/2,d-f],[w/2,d-f],[w/2,d],[-w/2,d]]] } };   // profil niewypukły = suma wypukłych części
+const partsOf=(T,r)=>{ const nm=T.profile||'rect'; if(PARTS[nm])return PARTS[nm](r); const q=PROFILES[nm](r); return convex(q)?[q]:[] };
+const SG={
+ sweep(el,r,T){ const parts=partsOf(T,r); if(!parts.length)return null; const g=el.guide, out=[], c=T.c;
+  const add=(P0,P1,A,B,ctr)=>{ for(const q of parts){ const m=ctr?(Math.max(...q.map(p=>p[1]))+Math.min(...q.map(p=>p[1])))/2:0; out.push(prism3(q.map(p=>v3a(v3a(P0,v3m(A,p[0])),v3m(B,p[1]-m))),v3s(P1,P0),c,'cross')) } };
+  if(T.path==='vert'){ const L=glen(g), n=T.array&&g.length>1?Math.floor(L/r.step)+1:1, u=g.length>1?[(g[1][0]-g[0][0])/L,(g[1][1]-g[0][1])/L]:[0,0];
+   for(let i=0;i<n;i++){ const x=g[0][0]+u[0]*i*(r.step||0), y=g[0][1]+u[1]*i*(r.step||0); add([x,y,0],[x,y,r.h],[1,0,0],[0,1,0],true) } return out }
+  if(T.path==='perp'){ if(g.length<2)return out; const [a,b]=g, L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, nx=-uy, ny=ux, rad=r.ang*Math.PI/180, co=Math.cos(rad), si=Math.sin(rad), len=r.run/co, n=Math.floor(L/r.step)+1;
+   const dir=[nx*co,ny*co,si], B=[-nx*si,-ny*si,co];                       // krokiew: oś nachylona o ang, przekrój prostopadły do osi
+   for(let i=0;i<n;i++){ const P0=[a[0]+ux*i*r.step,a[1]+uy*i*r.step,r.z]; add(P0,v3a(P0,v3m(dir,len)),[ux,uy,0],B,false) } return out }
+  for(let i=0;i<g.length-1;i++){ const a=g[i], b=g[i+1], L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<1)continue; const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L; add([a[0],a[1],r.z],[b[0],b[1],r.z],[-uy,ux,0],[0,0,1],false) } return out },
+ roof(el,r,T){ const g=el.guide; if(g.length<3)return null; const xs=g.map(p=>p[0]), ys=g.map(p=>p[1]), X0=Math.min(...xs), X1=Math.max(...xs), Y0=Math.min(...ys), Y1=Math.max(...ys), hx=X1-X0>=Y1-Y0,
+  u0=hx?X0:Y0, u1=hx?X1:Y1, v0=hx?Y0:X0, v1=hx?Y1:X1, o=r.ov||0, tn=Math.tan(r.ang*Math.PI/180), hw=(v1-v0)/2, vm=(v0+v1)/2, ze=r.z-o*tn, zr=r.z+hw*tn, hip=r.hip>0, t=r.t||180,
+  a0=hip?u0+hw:u0-o, a1=hip?u1-hw:u1+o, P=(u,v,z)=>hx?[u,v,z]:[v,u,z], off=[0,0,-t], out=[];
+  out.push(prism3([P(u0-o,v0-o,ze),P(u1+o,v0-o,ze),P(a1,vm,zr),P(a0,vm,zr)],off,T.c,'plain'),prism3([P(u1+o,v1+o,ze),P(u0-o,v1+o,ze),P(a0,vm,zr),P(a1,vm,zr)],off,T.c,'plain'));
+  if(hip)out.push(prism3([P(u0-o,v1+o,ze),P(u0-o,v0-o,ze),P(a0,vm,zr)],off,T.c,'plain'),prism3([P(u1+o,v0-o,ze),P(u1+o,v1+o,ze),P(a1,vm,zr)],off,T.c,'plain'));
+  else{ const inw=hx?[150,0,0]:[0,150,0]; out.push(prism3([P(u0,v0,r.z),P(u0,v1,r.z),P(u0,vm,zr)],inw,0xe9e2d3,'plain'),prism3([P(u1,v1,r.z),P(u1,v0,r.z),P(u1,vm,zr)],v3m(inw,-1),0xe9e2d3,'plain')) }   // szczyty
+  AREA=out.slice(0,hip?4:2).reduce((s,sl)=>s+topArea(sl),0)/1e6; return out }
+};
+const SOLG=(el,r,T)=>T.gen==='roof'?SG.roof(el,r,T):T.gen==='sweep'?SG.sweep(el,r,T):T.gen==='layered'?SG.wall(el,r,T):null;
+function meshFromSolids(sl,id){ const g=new THREE.Group(), grp={}, E=[]; let vol=0;
+ for(const s of sl){ const k=s.c+'_'+(s.al||1); (grp[k]||(grp[k]=[])).push(s); vol+=solidVol(s); const seen=new Set();
+  for(const fc of s.f)for(let i=0;i<fc.length;i++){ const a=fc[i], b=fc[(i+1)%fc.length], key=a<b?a+'_'+b:b+'_'+a; if(!seen.has(key)){seen.add(key);E.push(...s.v[a],...s.v[b])} } }
+ for(const k in grp){ const P=[], N=[]; for(const s of grp[k])for(const fc of s.f){ const n=newell(s.v,fc), l=Math.hypot(n[0],n[1],n[2])||1;
+   for(let i=1;i<fc.length-1;i++)for(const j of [0,i,i+1]){ P.push(s.v[fc[j]][0],s.v[fc[j]][1],s.v[fc[j]][2]); N.push(n[0]/l,n[1]/l,n[2]/l) } }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); geo.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.add(new THREE.Mesh(geo,mat(grp[k][0].c,grp[k][0].al||1))) }
+ const ge=new THREE.BufferGeometry(); ge.setAttribute('position',new THREE.Float32BufferAttribute(E,3)); g.add(new THREE.LineSegments(ge,EM)); g.userData={id}; return [g,vol] }
+/* Operacje 2D na bryłach: przecięcie płaszczyzną n·x=d (wielokąt wypukły) i otoczka rzutu. */
+function slicePlane(s,n,d){ const pts=[], seen=new Set(), sd=v=>n[0]*v[0]+n[1]*v[1]+n[2]*v[2]-d;
+ for(const fc of s.f)for(let i=0;i<fc.length;i++){ const ia=fc[i], ib=fc[(i+1)%fc.length], k=ia<ib?ia+'_'+ib:ib+'_'+ia; if(seen.has(k))continue; seen.add(k);
+  const A=s.v[ia], B=s.v[ib], da=sd(A), db=sd(B); if(Math.abs(da)<=1e-6)pts.push(A); if(da*db<0){ const t=da/(da-db); pts.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t]) } }
+ const U=[]; for(const p of pts)if(!U.some(q=>Math.hypot(q[0]-p[0],q[1]-p[1],q[2]-p[2])<1e-4))U.push(p); return U.length>2?U:null }
+const ordCCW=P=>{ const cx=P.reduce((s,p)=>s+p[0],0)/P.length, cy=P.reduce((s,p)=>s+p[1],0)/P.length; return P.slice().sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx)) };
+function hull2(P){ const p=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]), cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]), lo=[], up=[];
+ for(const q of p){ while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],q)<=0)lo.pop(); lo.push(q) } for(const q of p.slice().reverse()){ while(up.length>1&&cr(up[up.length-2],up[up.length-1],q)<=0)up.pop(); up.push(q) }
+ lo.pop(); up.pop(); return lo.concat(up) }
+function clipBox(P,u0,u1,z0,z1){ let Q=P; const R=[[u0,z0],[u1,z0],[u1,z1],[u0,z1]]; for(let i=0;i<4&&Q;i++)Q=clipH(Q,R[i],R[(i+1)%4],true); return Q&&Q.length>2?Q:null }
+
+/* ========== 10c. PROFIL ŚCIANY ==========
+   Etap 1: ściana rysowana jako odcinek (guide) o wysokości h. Etap 2: dwuklik na ścianie otwiera edycję profilu:
+   kształt ściany w jej płaszczyźnie (x wzdłuż, z w górę) jako wielokąt `el.prof`. Ściana z profilem jest budowana z brył
+   (pasy pionowe z trapezów), więc skośne i uskokowe krawędzie wchodzą do siatki 3D, rzutów i przekrojów tym samym mechanizmem. */
+const wallRect=(L,h)=>[[0,0],[L,0],[L,h],[0,h]];
+function wallProfile(el,r,L){ const p=el.prof&&el.prof.length>2?el.prof.map(q=>[Math.max(0,Math.min(L,q[0])),Math.max(0,q[1])]):wallRect(L,r.h);
+ return p.reduce((s,q,i)=>{const n=p[(i+1)%p.length];return s+q[0]*n[1]-n[0]*q[1]},0)>0?p:p.slice().reverse() }
+function isSimple(P){ const n=P.length, cr=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){ if(j===i+1||(i===0&&j===n-1))continue; const a=P[i], b=P[(i+1)%n], c=P[j], d=P[(j+1)%n]; if(cr(a,b,c)*cr(a,b,d)<0&&cr(c,d,a)*cr(c,d,b)<0)return false } return true }
+/* Rozkład wielokąta profilu na pasy pionowe (trapezy) między kolejnymi odciętymi wierzchołków i krawędzi otworów. */
+function wallSlabs(poly,ops,L){ const xs=[...new Set(poly.map(p=>+p[0].toFixed(1)).concat(ops.flatMap(o=>[+Math.max(0,o.s0).toFixed(1),+Math.min(L,o.s1).toFixed(1)])))].filter(x=>x>=-.01&&x<=L+.01).sort((a,b)=>a-b), out=[];
+ for(let i=0;i<xs.length-1;i++){ const x0=xs[i], x1=xs[i+1]; if(x1-x0<.5)continue; const xm=(x0+x1)/2, cr=[];
+  for(let j=0;j<poly.length;j++){ const p=poly[j], q=poly[(j+1)%poly.length]; if((p[0]-xm)*(q[0]-xm)<0){ const f=x=>p[1]+(q[1]-p[1])*(x-p[0])/(q[0]-p[0]); cr.push({zm:f(xm),z0:f(x0),z1:f(x1)}) } }
+  cr.sort((a,b)=>a.zm-b.zm);
+  for(let k=0;k+1<cr.length;k+=2){ let parts=[{b0:cr[k].z0,b1:cr[k].z1,t0:cr[k+1].z0,t1:cr[k+1].z1}];
+   for(const o of ops){ if(!(o.s0<=xm&&xm<=o.s1))continue; const np=[];
+    for(const q of parts){ const lt0=Math.min(q.t0,o.z0), lt1=Math.min(q.t1,o.z0); if(lt0-q.b0>.5||lt1-q.b1>.5)np.push({b0:q.b0,b1:q.b1,t0:Math.max(lt0,q.b0),t1:Math.max(lt1,q.b1)});
+     const ub0=Math.max(q.b0,o.z1), ub1=Math.max(q.b1,o.z1); if(q.t0-ub0>.5||q.t1-ub1>.5)np.push({b0:Math.min(ub0,q.t0),b1:Math.min(ub1,q.t1),t0:q.t0,t1:q.t1}) } parts=np }
+   for(const q of parts)out.push({x0,x1,...q}) } }
+ return out }
+SG.wall=function(el,r,T){ const [a,b]=el.guide; if(!a||!b)return null; const L=Math.hypot(b[0]-a[0],b[1]-a[1]); if(L<1)return []; const ux=(b[0]-a[0])/L, uy=(b[1]-a[1])/L, th=thick(el),
+  poly=wallProfile(el,r,L), [e0,k0]=jn(el,0), [e1,k1]=jn(el,1), slabs=wallSlabs(poly,openings(el.id),L), out=[];
+ const Xm=(x,y)=>x<=.6?-e0+k0*y:x>=L-.6?L+e1+k1*y:x, W=(p,y)=>[a[0]+ux*p[0]-uy*y,a[1]+uy*p[0]+ux*y,p[1]];       // końce warstw cięte jak w ścianach prostokątnych
+ let y=-th/2; for(const l of T.layers){ const y0=y, y1=y+l.t;
+  for(const s of slabs){ const q=yy=>[[Xm(s.x0,yy),s.b0],[Xm(s.x1,yy),s.b1],[Xm(s.x1,yy),s.t1],[Xm(s.x0,yy),s.t0]], A=q(y0).map(p=>W(p,y0)), B=q(y1).map(p=>W(p,y1));
+   const so=mkSolid([...A,...B],[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],l.c,l.h||'plain'); so.merge=1; out.push(so) }
+  y=y1 }
+ AREA=polyA(poly)/1e6; return out };
+
+/* ----- tryb edycji profilu w 3D: płaszczyzna robocza = płaszczyzna ściany ----- */
+let PM=null; const pmg=new THREE.Group(); scene.add(pmg);
+const pmRed=new THREE.LineBasicMaterial({color:0xdd2222,depthTest:false,transparent:true}), pmGrn=new THREE.LineBasicMaterial({color:0x00aa00,depthTest:false,transparent:true}), pmBlk=new THREE.MeshBasicMaterial({color:0x111111,depthTest:false,transparent:true});
+const pmW=(x,z)=>new THREE.Vector3(PM.f.a[0]+PM.f.u[0]*x,PM.f.a[1]+PM.f.u[1]*x,z);
+function pickEl(e){ RC.setFromCamera(ndc(e),cam); const hit=RC.intersectObjects([...cache.values()].map(c=>c.g).filter(Boolean),true)[0]; if(!hit)return null; let o=hit.object; while(o&&!o.userData.id)o=o.parent; return o?o.userData.id:null }
+function pmPt(e){ if(PM.ptf)return PM.ptf(e); RC.setFromCamera(ndc(e),cam); const f=PM.f, pl=new THREE.Plane(new THREE.Vector3(f.n[0],f.n[1],0),-(f.n[0]*f.a[0]+f.n[1]*f.a[1])), p=new THREE.Vector3(); if(!RC.ray.intersectPlane(pl,p))return null;
+ let q=[Math.max(0,Math.min(f.L,Math.round(((p.x-f.a[0])*f.u[0]+(p.y-f.a[1])*f.u[1])/100)*100)),Math.max(0,Math.min(12000,Math.round(p.z/100)*100))];
+ return q }
+function pmDraw(){ pmg.clear(); if(!PM)return; const f=PM.f, sz=V.d*.012, P=PM.pts; PM.tol=V.d*.02;
+ const ln=(pts,mt,loop)=>{ const g=new THREE.BufferGeometry().setFromPoints(pts.map(p=>pmW(p[0],p[1]))), l=loop?new THREE.LineLoop(g,mt):new THREE.Line(g,mt); l.renderOrder=11; return l };
+ pmg.add(ln([[0,0],[f.L,0]],pmGrn,false));
+ if(P.length>1)pmg.add(ln(PM.mode==='draw'&&PM.cur?[...P,PM.cur]:P,pmRed,PM.mode==='edit'));
+ P.forEach((p,i)=>{ const m=new THREE.Mesh(hGeo,pmBlk); m.scale.setScalar(sz); m.position.copy(pmW(p[0],p[1])); m.renderOrder=12; m.userData.v=i; pmg.add(m) }); dirty=true }
+function pmLive(){ const el=EL(PM.id), P=PM.pts; if(!el||P.length<3||!isSimple(P))return; el.prof=P.map(p=>[Math.round(p[0]),Math.round(p[1])]); sync(); dirty=true }
+function pmHud(){ $("#hud").textContent=PM.mode==='draw'?"Rysuj kształt ściany: klikaj wierzchołki, klik w pierwszy punkt lub Enter zamyka. Esc = anuluj":"Profil ściany: przeciągaj wierzchołki, klik na krawędzi dodaje punkt, dwuklik na punkcie usuwa, N = rysuj od nowa, Enter = zatwierdź, Esc = anuluj" }
+function enterProfile(el){ if(!el||el.type!=='wall'||el.guide.length<2)return; const a=el.guide[0], b=el.guide[1], L=Math.hypot(b[0]-a[0],b[1]-a[1]), r=resolve(el), u=[(b[0]-a[0])/L,(b[1]-a[1])/L];
+ PM={id:el.id,f:{a,L,u,n:[-u[1],u[0]]},pts:(el.prof||wallRect(L,r.h)).map(p=>p.slice()),orig:el.prof?JSON.stringify(el.prof):null,mode:'edit',drag:-1,m:0,cur:null};
+ sel=el.id; setView('3d'); V.az=Math.atan2(u[1],u[0]); V.el=.03; V.d=Math.max(L,r.h)*1.6; V.t.set(a[0]+u[0]*L/2,a[1]+u[1]*L/2,r.h/2); place(); hg.clear(); pmDraw(); pmHud() }
+function pmEnd(){ PM=null; pmg.clear(); hud(); dirty=true }
+function pmCancel(){ const el=EL(PM.id); if(el){ if(PM.orig)el.prof=JSON.parse(PM.orig); else delete el.prof; sync() } pmEnd(); refresh() }
+function pmApply(){ if(PM.mode==='draw'&&PM.pts.length>=3)pmCloseDraw(); const el=EL(PM.id), P=PM.pts.map(p=>[Math.round(p[0]),Math.round(p[1])]);
+ if(P.length<3||!isSimple(P)||Math.abs(polyA(P))<1e4){ $("#hud").textContent="Profil nieprawidłowy (min. 3 punkty, bez przecinania krawędzi)."; return }
+ const r=resolve(el), def=JSON.stringify(wallRect(PM.f.L,r.h)); if(JSON.stringify(wallProfile({prof:P},r,PM.f.L))===def)delete el.prof; else el.prof=P; pmEnd(); commit() }
+function pmCloseDraw(){ const P=[]; for(const p of PM.pts)if(!P.length||Math.hypot(p[0]-P[P.length-1][0],p[1]-P[P.length-1][1])>1)P.push(p); if(P.length>1&&Math.hypot(P[0][0]-P[P.length-1][0],P[0][1]-P[P.length-1][1])<1)P.pop();
+ PM.pts=P; PM.mode='edit'; PM.cur=null; pmDraw(); pmHud(); pmLive() }
+function pmDown(e){ const p=pmPt(e); if(!p)return;
+ if(PM.mode==='draw'){ const f0=PM.pts[0]; if(PM.pts.length>=3&&Math.hypot(p[0]-f0[0],p[1]-f0[1])<PM.tol){ pmCloseDraw(); return } PM.pts.push(p); pmDraw(); return }
+ RC.setFromCamera(ndc(e),cam); const hit=RC.intersectObjects(pmg.children.filter(o=>o.userData.v!==undefined))[0];
+ if(hit){ PM.drag=hit.object.userData.v; PM.m=0; cv.setPointerCapture(e.pointerId); return }
+ let bi=-1, bd=PM.tol; PM.pts.forEach((a,i)=>{ const b=PM.pts[(i+1)%PM.pts.length], dx=b[0]-a[0], dy=b[1]-a[1], t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1))), d=Math.hypot(a[0]+t*dx-p[0],a[1]+t*dy-p[1]); if(d<bd){bd=d;bi=i} });
+ if(bi>=0){ PM.pts.splice(bi+1,0,p); PM.drag=bi+1; PM.m=1; cv.setPointerCapture(e.pointerId); pmDraw(); pmLive() } }
+function pmMove(e){ if(PM.drag>=0){ const p=pmPt(e); if(p){ PM.pts[PM.drag]=p; PM.m=1; pmDraw(); pmLive() } } else if(PM.mode==='draw'){ PM.cur=pmPt(e); pmDraw() } }
+function pmUp(){ PM.drag=-1 }
+function pmDbl(e){ if(PM.mode==='draw'){ if(PM.pts.length>=3)pmCloseDraw(); return }
+ RC.setFromCamera(ndc(e),cam); const hit=RC.intersectObjects(pmg.children.filter(o=>o.userData.v!==undefined))[0]; if(hit&&PM.pts.length>3){ PM.pts.splice(hit.object.userData.v,1); pmDraw(); pmLive() } }
+function pmKey(e){ if(e.key==="Enter"){pmApply();return true} if(e.key==="Escape"){pmCancel();return true} if(e.key==="n"||e.key==="N"){ PM.mode='draw'; PM.pts=[]; PM.cur=null; pmDraw(); pmHud(); return true } return false }
+
+/* ========== 11. DOKUMENTACJA: widoki, szablony, style linii, symbole, arkusze ==========
+   dane (S.draw) -> klasyfikacja geometrii wg zakresu widoku -> prymitywy 2D (mm papieru) -> SVG.
+   Dziedziczenie: domyślne < szablon (łańcuch base) < widok < nadpisania stylów. Symbole = dane + wiązania wyrażeń. */
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+const FN={round:(x,n=0)=>+(+x).toFixed(n),abs:Math.abs,max:Math.max,min:Math.min,sqrt:Math.sqrt,upper:x=>String(x).toUpperCase(),pad:(x,n)=>String(x).padStart(n,'0')};
+/* Mały parser wyrażeń (zamiast eval): liczby, 'teksty', + - * / %, porównania, && ||, ?:, a.b, funkcje z FN. */
+function xcompile(src){ const tk=[], re=/\s*(?:(\d+(?:\.\d+)?)|([A-Za-z_]\w*)|'([^']*)'|(==|!=|<=|>=|&&|\|\||[-+*\/%(),.?:<>!]))/y; let m;
+ while(re.lastIndex<src.length&&(m=re.exec(src)))tk.push(m[1]!==undefined?{n:+m[1]}:m[2]!==undefined?{i:m[2]}:m[3]!==undefined?{s:m[3]}:{o:m[4]});
+ let p=0; const O=o=>tk[p]&&tk[p].o===o;
+ const bin=(nx,ops)=>()=>{ let l=nx(); while(tk[p]&&ops[tk[p].o]){ const f=ops[tk[p++].o], r=nx(), L=l; l=s=>f(L(s),r(s)) } return l };
+ const pr=()=>{ const t=tk[p++]; if(!t)return()=>0; if(t.n!==undefined)return()=>t.n; if(t.s!==undefined)return()=>t.s; if(t.o==='('){ const e=ter(); p++; return e }
+  if(t.i!==undefined){ if(O('(')&&FN[t.i]){ p++; const a=[]; while(p<tk.length&&!O(')')){ a.push(ter()); if(O(','))p++ } p++; const f=FN[t.i]; return s=>f(...a.map(x=>x(s))) } const k=t.i; return s=>s[k] }
+  return()=>0 };
+ const pf=()=>{ let e=pr(); while(O('.')){ p++; const k=(tk[p++]||{}).i, E=e; e=s=>{const o=E(s); return o==null?undefined:o[k]} } return e };
+ const un=()=>{ if(O('-')){ p++; const e=un(); return s=>-e(s) } if(O('!')){ p++; const e=un(); return s=>!e(s) } return pf() };
+ const mul=bin(un,{'*':(a,b)=>a*b,'/':(a,b)=>a/b,'%':(a,b)=>a%b}), add=bin(mul,{'+':(a,b)=>a+b,'-':(a,b)=>a-b}),
+  cmp=bin(add,{'<':(a,b)=>a<b,'>':(a,b)=>a>b,'<=':(a,b)=>a<=b,'>=':(a,b)=>a>=b,'==':(a,b)=>a==b,'!=':(a,b)=>a!=b}), and=bin(cmp,{'&&':(a,b)=>a&&b}), or=bin(and,{'||':(a,b)=>a||b});
+ const ter=()=>{ const c=or(); if(O('?')){ p++; const a=ter(); p++; const b=ter(); return s=>c(s)?a(s):b(s) } return c };
+ return ter() }
+const XC=new Map();
+const X=(src,sc)=>{ let f=XC.get(src); if(!f){ try{f=xcompile(String(src))}catch(e){f=()=>'?'} XC.set(src,f) } try{ const v=f(sc); return v==null||(typeof v==='number'&&!isFinite(v))?'':v }catch(e){ return '?' } };
+const TP=(s,sc)=>String(s==null?'':s).replace(/[{]([^{}:]+)(?::([0-9]))?[}]/g,(m,e,n)=>{ const v=X(e,sc); return n!==undefined&&typeof v==='number'?v.toFixed(+n):v });
+const NV=(v,sc)=>typeof v==='string'?(+X(v[0]==='='?v.slice(1):v,sc)||0):v;
+
+const DRAW0=()=>({
+ project:{name:'Dom jednorodzinny',author:'Autor',date:'2026-12'},
+ styles:[ {id:1,cat:'*',state:'cut',w:.5,c:'#111'},{id:2,cat:'*',state:'seen',w:.18,c:'#333'},{id:3,cat:'*',state:'over',w:.18,dash:'3 1.5',c:'#555'},{id:4,cat:'*',state:'hidden',w:.13,dash:'1.5 1.5',c:'#777'},
+  {id:5,cat:'wall',state:'cut',w:.7,c:'#000'},{id:6,cat:'room',state:'seen',w:.1,c:'#999'},{id:7,cat:'glass',state:'cut',w:.12},{id:8,cat:'secline',state:'seen',w:.35,dash:'8 2 1.5 2',c:'#000'},{id:9,cat:'dim',state:'seen',w:.15,c:'#245'} ],
+ templates:[ {id:1,name:'Projektowy',scale:100,detail:'fine',fillMode:'color',ann:true,range:{top:3500,cut:1200,bottom:-500,depth:6000}},
+  {id:2,name:'Wykonawczy (czarno-biały)',base:1,detail:'coarse',fillMode:'bw',styleOv:[{cat:'wall',state:'cut',w:.9},{cat:'*',state:'seen',w:.13}]} ],
+ views:[ {id:1,name:'Rzut parteru',kind:'plan',template:1},{id:2,name:'Rzut sufitu',kind:'ceiling',template:1,range:{cut:2400,top:3500,bottom:0}},
+  {id:3,name:'Przekrój A-A',kind:'section',template:1,mark:'A',line:[[-1000,3000],[9000,3000]],range:{depth:4000}},{id:4,name:'Rzut wykonawczy',kind:'plan',template:2} ],
+ symbols:[
+  {id:'roomtag',name:'Etykieta pomieszczenia',hostTypes:'room',kinds:'plan,ceiling',prims:[{t:'text',x:0,y:-.5,s:3.2,v:'{name}',a:'m',b:1},{t:'text',x:0,y:3.6,s:2.4,v:'{area:1} m²',a:'m'}]},
+  {id:'winmark',name:'Oznaczenie okna/drzwi',hostTypes:'window,door',kinds:'plan',prims:[{t:'circle',x:0,y:0,r:3,w:.25},{t:'text',x:0,y:1,s:2.8,v:'{mark}',a:'m'}]},
+  {id:'slope',name:'Nachylenie',hostTypes:'roof,rafter',kinds:'plan,ceiling',prims:[{t:'line',x1:-9,y1:0,x2:9,y2:0,w:.25},{t:'poly',pts:[[9,0],[5,-1.5],[5,1.5]],fill:'#000'},{t:'text',x:0,y:-2,s:2.6,v:'{ang:0}°',a:'m'}]},
+  {id:'note',name:'Opis',hostTypes:'',kinds:'plan,ceiling',prims:[{t:'text',x:0,y:0,s:3,v:'{text}',a:'s'}]},
+  {id:'secmark',name:'Znacznik przekroju',hostTypes:'',kinds:'',prims:[{t:'circle',x:0,y:0,r:3.6,w:.35},{t:'text',x:0,y:1.3,s:3.8,v:'{label}',a:'m',b:1}]},
+  {id:'vptitle',name:'Tytuł rzutni',hostTypes:'',kinds:'',prims:[{t:'text',x:0,y:0,s:4,v:'{name}',a:'s',b:1},{t:'text',x:0,y:4.6,s:2.6,v:'1:{scale}',a:'s'}]},
+  {id:'titleblock',name:'Tabliczka rysunkowa',hostTypes:'',kinds:'',prims:[{t:'rect',x:-110,y:-28,w:110,h:28,sw:.35},{t:'text',x:-106,y:-17,s:5,v:'{project.name}',a:'s',b:1},{t:'text',x:-106,y:-9,s:3.2,v:'{sheet}',a:'s'},{t:'text',x:-106,y:-3.2,s:2.6,v:'{project.author}  {project.date}',a:'s'}]} ],
+ sheets:[ {id:1,name:'A-01 Rzuty i przekrój',w:420,h:297,vps:[{view:1,x:20,y:20},{view:3,x:230,y:20},{view:2,x:20,y:150}]} ] });
+function ensureDoc(){ const T0=DEFAULT_TYPES(); for(const k in T0)if(!S.types[k])S.types[k]=T0[k]; if(!S.draw)S.draw=DRAW0() }
+const D=()=>{ if(!S.draw)ensureDoc(); return S.draw };
+const SYM=id=>D().symbols.find(s=>s.id===id);
+
+/* Właściwości elementu dostępne dla wiązań symboli ({area}, {mark}, {ang}, {host.name} ...). */
+const MK={window:'O',door:'D',wall:'S',column:'K',beam:'B',slab:'P',room:'R',roof:'DA'};
+function markOf(el){ const same=S.elements.filter(e=>e.type===el.type).sort((a,b)=>a.id-b.id); return (MK[el.type]||el.type.slice(0,1).toUpperCase())+(same.indexOf(el)+1) }
+function propsOf(el){ if(!el)return{}; const c=cache.get(el.id), T=TY()[el.type], r=(c&&c.r)||{}, g=el.guide||[], poly=T.kind==='poly'&&g.length>2;
+ const area=poly?polyA(g)/1e6:(c?c.area:0), per=poly?glen(g.concat([g[0]]))/1000:glen(g)/1000;
+ return {...r,id:el.id,name:(typeof r.name==='string'&&r.name)||T.name,type:T.name,mark:(typeof r.mark==='string'&&r.mark)||el.mark||markOf(el),len:+(glen(g)/1000).toFixed(3),area:+area.toFixed(3),perim:+per.toFixed(3),slope:r.ang,thick:T.layers?thick(el):undefined} }
+function ancEl(e){ if(e.host){ const h=EL(e.host); if(!h||h.guide.length<2)return null; const [a,b]=h.guide, L=Math.hypot(b[0]-a[0],b[1]-a[1])||1; return [a[0]+(b[0]-a[0])/L*e.s,a[1]+(b[1]-a[1])/L*e.s] }
+ const g=e.guide; if(!g||!g.length)return null; return [g.reduce((s,p)=>s+p[0],0)/g.length,g.reduce((s,p)=>s+p[1],0)/g.length] }
+const inPoly=(p,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){if((P[i][1]>p[1])!==(P[j][1]>p[1])&&p[0]<(P[j][0]-P[i][0])*(p[1]-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c}return c};
+const symFor=type=>D().symbols.find(s=>s.hostTypes&&s.hostTypes.split(',').includes(type));
+function annHost(p){ for(const e of S.elements)if(e.type==='room'&&inPoly(p,e.guide))return e;
+ let best=null, bd=900; for(const e of S.elements){ if(!symFor(e.type))continue; const a=ancEl(e); if(!a)continue; const d=Math.hypot(a[0]-p[0],a[1]-p[1]); if(d<bd){bd=d;best=e} } return best }
+
+/* Elementy bez kawałków (dach, krokwie, słupki, belka I) dostają uproszczone bryły tylko do rysunku. */
+function proxy(el,c){ const T=TY()[el.type], r=c.r||{}, g=el.guide||[];
+ if(T.gen==='roof'&&g.length>2){ const xs=g.map(p=>p[0]), ys=g.map(p=>p[1]), o=r.ov||0, x0=Math.min(...xs)-o, x1=Math.max(...xs)+o, y0=Math.min(...ys)-o, y1=Math.max(...ys)+o;
+  return [{poly:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],z0:r.z,z1:r.z+Math.min(x1-x0,y1-y0)/2*Math.tan(r.ang*Math.PI/180),c:T.c,h:'plain',planOnly:1}] }
+ if(T.gen==='sweep'&&T.array&&T.path==='perp'&&g.length>1){ const [a,b]=g, L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, nx=-(b[1]-a[1])/L*r.run, ny=(b[0]-a[0])/L*r.run;
+  return [{poly:[a,b,[b[0]+nx,b[1]+ny],[a[0]+nx,a[1]+ny]],z0:r.z,z1:r.z+r.run*Math.tan(r.ang*Math.PI/180),c:T.c,h:'plain',planOnly:1}] }
+ if(T.gen==='sweep'&&T.array&&T.path==='vert'&&g.length>1){ const [a,b]=g, L=Math.hypot(b[0]-a[0],b[1]-a[1])||1, n=Math.floor(L/r.step)+1, out=[], h=r.w/2;
+  for(let i=0;i<n;i++){ const x=a[0]+(b[0]-a[0])/L*i*r.step, y=a[1]+(b[1]-a[1])/L*i*r.step; out.push({poly:[[x-h,y-h],[x+h,y-h],[x+h,y+h],[x-h,y+h]],z0:0,z1:r.h,c:T.c,h:'solid'}) } return out }
+ if(T.gen==='sweep'&&T.path==='guide'&&g.length>1)return PG.sweep(el,r,{...T,profile:'rect'})||[];
+ if(T.gen==='extrude'&&g.length>2)return [{poly:ccw(g),z0:r.z-r.t,z1:r.z,c:T.c,h:'cross'}];
+ return [] }
+
+/* Efektywny widok = domyślne < łańcuch szablonów < widok; nadpisania stylów od najsilniejszego. */
+function effView(v){ const Dd=D(), chain=[]; let t=v.template?Dd.templates.find(x=>x.id===v.template):null, g=0; while(t&&g++<8){ chain.unshift(t); t=t.base?Dd.templates.find(x=>x.id===t.base):null }
+ const out={scale:100,detail:'fine',fillMode:'color',ann:true,hide:'',range:{top:3500,cut:1200,bottom:-500,depth:6000}}; let ov=[];
+ for(const o of [...chain,v]) for(const k in o){ if(k==='range')Object.assign(out.range,o.range); else if(k==='styleOv')ov=[...o.styleOv,...ov]; else if(o[k]!==undefined&&o[k]!==''&&!['id','name','template','base','kind'].includes(k))out[k]=o[k] }
+ out.styleOv=ov; out.kind=v.kind; out.name=v.name; out.id=v.id; return out }
+/* Styl linii = (kategoria, stan) z tabeli; konkretna kategoria przed „*”, nadpisania widoku przed tabelą, pola częściowe dziedziczą. */
+function sty(V,cat,st){ const rows=[...V.styleOv,...D().styles], ex=rows.filter(r=>r.cat===cat&&r.state===st), wd=rows.filter(r=>r.cat==='*'&&r.state===st), all=[...ex,...wd], o={};
+ const get=f=>{ const r=all.find(x=>x[f]!==undefined&&x[f]!==''&&x[f]!==null); return r?r[f]:undefined };
+ const d=get('dash'); o.w=get('w')??.25; o.c=get('c')||'#000'; o.dash=d==='none'||d===undefined?'':d; return o }
+
+const hexc=c=>'#'+(c>>>0).toString(16).padStart(6,'0');
+const dpt2=r=>Array.isArray(r)?r:(EL(r.id)||{guide:[]}).guide[r.i];
+function symPrims(sym,sc){ return (sym.prims||[]).map(p=>{ const o={...p}; for(const k of ['x','y','x1','y1','x2','y2','r','w','h','s','sw'])if(p[k]!==undefined)o[k]=NV(p[k],sc);
+ if(p.t==='text')o.v=TP(p.v,sc); if(p.pts)o.pts=p.pts.map(q=>[NV(q[0],sc),NV(q[1],sc)]); return o }) }
+
+function drawView(v0,scOv){ const V=effView(v0), R=V.range, hide=String(V.hide||'').split(',').map(s=>s.trim()).filter(Boolean), sc=scOv||V.scale||100, bw=V.fillMode==='bw', coarse=V.detail==='coarse', sec=V.kind==='section', up=V.kind==='ceiling';
+ const ent=[], sols=[]; for(const el of S.elements){ const T=TY()[el.type], c=cache.get(el.id); if(!T||!c||hide.includes(el.type))continue;
+  if(c.rp){ for(const p of c.rp)ent.push({p,cat:p.al<1?'glass':el.type,own:el.id}) } else if(c.sol){ for(const s of c.sol)sols.push({s,el}) } else for(const p of proxy(el,c))ent.push({p,cat:el.type,own:el.id}) }
+ const P=[], vis=new Set(), cuts=[], seen=[], over=[]; let tf, box, L=0;
+ const sE=(s,el)=>({p:{c:s.c,h:s.h,z0:s.zmin,z1:s.zmax,al:s.al},cat:el.type,own:el.id,sol:s.merge?0:1});
+ if(!sec){
+  box=V.crop; if(!box){ box=[1e12,1e12,-1e12,-1e12]; const add=q=>{box[0]=Math.min(box[0],q[0]);box[1]=Math.min(box[1],q[1]);box[2]=Math.max(box[2],q[0]);box[3]=Math.max(box[3],q[1])};
+   ent.forEach(e=>e.p.poly.forEach(add)); sols.forEach(o=>o.s.v.forEach(add)); S.elements.forEach(e=>{if(e.type==='room')e.guide.forEach(add)}); if(box[0]>box[2])box=[0,0,1000,1000]; box=[box[0]-1500,box[1]-1500,box[2]+1500,box[3]+1500] }
+  tf=(x,y)=>[(x-box[0])/sc,(box[3]-y)/sc];
+  const cls=(z0,z1)=>{ if(z0<R.cut&&z1>R.cut&&R.cut<R.top&&R.cut>R.bottom)return 'cut'; if(!up){ if(z1<=R.cut&&z1>R.bottom)return 'seen'; if(z0>=R.cut&&z0<R.top)return 'over' } else { if(z0>=R.cut&&z0<R.top)return 'seen'; if(z1<=R.cut&&z1>R.bottom)return 'over' } return null };
+  for(const e of ent){ const p=e.p, st=cls(p.z0,p.z1); if(!st)continue; (st==='cut'?cuts:st==='seen'?seen:over).push({pts:p.poly,e,st}); vis.add(e.own) }
+  for(const {s,el} of sols){ const st=cls(s.zmin,s.zmax); if(!st)continue; let pts;
+   if(st==='cut'){ const q=slicePlane(s,[0,0,1],R.cut); pts=q&&ordCCW(q.map(p=>[p[0],p[1]])) } else pts=hull2(s.v.map(p=>[p[0],p[1]]));   // bryła nieprostopadła: przecięcie lub otoczka rzutu
+   if(pts&&pts.length>2){ (st==='cut'?cuts:st==='seen'?seen:over).push({pts,e:sE(s,el),st}); vis.add(el.id) } }
+  seen.sort((a,b)=>up?b.e.p.z0-a.e.p.z0:a.e.p.z1-b.e.p.z1);
+ } else {
+  const ln=V.line||[[0,0],[1000,0]], A=ln[0], B=ln[1]||[A[0]+1000,A[1]]; L=Math.hypot(B[0]-A[0],B[1]-A[1])||1; const uu=[(B[0]-A[0])/L,(B[1]-A[1])/L], nn=[-uu[1],uu[0]], dep=R.depth||6000;   // patrzymy w lewo od A→B
+  for(const e of ent){ const p=e.p; if(p.planOnly)continue; const ts=[], ds=[]; for(const q of p.poly){ ts.push((q[0]-A[0])*uu[0]+(q[1]-A[1])*uu[1]); ds.push((q[0]-A[0])*nn[0]+(q[1]-A[1])*nn[1]) }
+   const z0=Math.max(p.z0,R.bottom), z1=Math.min(p.z1,R.top); if(z1-z0<1)continue; const dmin=Math.min(...ds), dmax=Math.max(...ds);
+   if(dmin<-1e-6&&dmax>1e-6){ const us=[]; p.poly.forEach((q,i)=>{ const j=(i+1)%p.poly.length; if(ds[i]*ds[j]<0)us.push(ts[i]+(ts[j]-ts[i])*ds[i]/(ds[i]-ds[j])); if(Math.abs(ds[i])<=1e-6)us.push(ts[i]) });
+    if(us.length<2)continue; const u0=Math.max(0,Math.min(...us)), u1=Math.min(L,Math.max(...us)); if(u1-u0>1){ cuts.push({pts:[[u0,z0],[u1,z0],[u1,z1],[u0,z1]],e,st:'cut'}); vis.add(e.own) } }
+   else if(dmin>=-1e-6&&dmin<dep){ const u0=Math.max(0,Math.min(...ts)), u1=Math.min(L,Math.max(...ts)); if(u1-u0>1){ seen.push({pts:[[u0,z0],[u1,z0],[u1,z1],[u0,z1]],e,st:'seen',d:dmin}); vis.add(e.own) } } }
+  const toUZ=p=>[(p[0]-A[0])*uu[0]+(p[1]-A[1])*uu[1],p[2]];
+  for(const {s,el} of sols){ if(s.zmax<=R.bottom||s.zmin>=R.top)continue; const ds=s.v.map(p=>(p[0]-A[0])*nn[0]+(p[1]-A[1])*nn[1]), dmin=Math.min(...ds), dmax=Math.max(...ds);
+   if(dmin<-1e-6&&dmax>1e-6){ const q=slicePlane(s,[nn[0],nn[1],0],A[0]*nn[0]+A[1]*nn[1]); const pts=q&&clipBox(ordCCW(q.map(toUZ)),0,L,R.bottom,R.top); if(pts){ cuts.push({pts,e:sE(s,el),st:'cut'}); vis.add(el.id) } }
+   else if(dmin>=-1e-6&&dmin<dep){ const pts=clipBox(hull2(s.v.map(toUZ)),0,L,R.bottom,R.top); if(pts){ seen.push({pts,e:sE(s,el),st:'seen',d:dmin}); vis.add(el.id) } } }
+  seen.sort((a,b)=>b.d-a.d);
+  const zs=[...cuts,...seen].flatMap(i=>i.pts.map(q=>q[1])); box=V.crop||[-800,(zs.length?Math.min(...zs):0)-300,L+800,(zs.length?Math.max(...zs):3000)+300]; tf=(u,z)=>[(u-box[0])/sc,(box[3]-z)/sc] }
+ const W=(box[2]-box[0])/sc, H=(box[3]-box[1])/sc, S1=(cat,st)=>sty(V,cat,st), poly=(it,st,fill)=>({t:'poly',pts:it.pts.map(q=>tf(q[0],q[1])),st,fill,own:it.e.own});
+ const seg=pp=>bnd(pp).map(s=>[...tf(s[0][0],s[0][1]),...tf(s[1][0],s[1][1])]);
+ if(!sec)for(const el of S.elements){ if(el.type!=='room'||hide.includes('room')||el.guide.length<3)continue; vis.add(el.id); P.push({t:'poly',pts:el.guide.map(q=>tf(q[0],q[1])),st:S1('room','seen'),fill:'none',own:el.id}) }
+ /* Linie widoczne/ponad cięciem: fragmenty tego samego elementu i materiału (powstałe przez wycięcie innym obiektem) są scalane
+    do jednego konturu: nie ma linii na podziałach. Bryły nieprostopadłe zachowują własne krawędzie (np. kalenicę). */
+ const emitSO=(list,stn,fillc)=>{ const G=new Map(), order=[];
+  for(const it of list){ if(it.e.sol){ order.push({solo:it}); continue } const k=it.e.own+'|'+it.e.cat+'|'+it.e.p.c; let g=G.get(k); if(!g){ g={polys:[],e:it.e,d:it.d}; G.set(k,g); order.push(g) } g.polys.push(it.pts); if(it.d!==undefined)g.d=Math.min(g.d,it.d) }
+  if(sec)order.sort((a,b)=>(b.solo?b.solo.d:b.d)-(a.solo?a.solo.d:a.d));
+  for(const g of order){ if(g.solo){ P.push(poly(g.solo,S1(g.solo.e.cat,stn),fillc)); continue }
+   if(fillc!=='none')P.push({t:'fillp',polys:g.polys.map(pp=>pp.map(q=>tf(q[0],q[1]))),color:fillc,own:g.e.own});
+   P.push({t:'path',segs:seg(g.polys),st:S1(g.e.cat,stn),own:g.e.own}) } };
+ emitSO(seen,'seen',sec?'#fff':'none');
+ const FG=new Map(), LG=new Map();
+ for(const it of cuts){ const e=it.e, h=e.cat==='glass'?'none':coarse?'solid':(e.p.h||'plain'), fk=(coarse?'c'+e.cat:e.own+'|'+e.cat)+'|'+e.p.c+'|'+h, lk=(coarse?'c'+e.cat:e.cat+'|'+e.p.c+'|'+h);
+  let f=FG.get(fk); if(!f){ f={e,h,polys:[]}; FG.set(fk,f) } f.polys.push(it.pts); let l=LG.get(lk); if(!l){ l={e,polys:[]}; LG.set(lk,l) } l.polys.push(it.pts) }
+ for(const f of FG.values())if(f.h!=='none')P.push({t:'fillp',polys:f.polys.map(pp=>pp.map(q=>tf(q[0],q[1]))),fill:{h:f.h,c:f.e.p.c,bw},own:f.e.own});          // jeden path = brak szwów między fragmentami
+ for(const l of LG.values())P.push({t:'path',segs:seg(l.polys),st:S1(l.e.cat,'cut'),own:l.e.own});
+ emitSO(over,'over','none');
+ if(!sec&&V.ann!==false){
+  for(const el of S.elements){ if(el.type!=='dim'||hide.includes('dim')||!el.refs)continue; const a=dpt2(el.refs[0]), b=dpt2(el.refs[1]); if(!a||!b)continue; const dx=b[0]-a[0], dy=b[1]-a[1], Ld=Math.hypot(dx,dy); if(Ld<1)continue;
+   const nx=dy/Ld*1400, ny=-dx/Ld*1400, a2=[a[0]+nx,a[1]+ny], b2=[b[0]+nx,b[1]+ny], st=S1('dim','seen'), pa=tf(a[0],a[1]), pb=tf(b[0],b[1]), pa2=tf(a2[0],a2[1]), pb2=tf(b2[0],b2[1]);
+   P.push({t:'path',segs:[[pa[0],pa[1],pa2[0],pa2[1]],[pb[0],pb[1],pb2[0],pb2[1]],[pa2[0],pa2[1],pb2[0],pb2[1]]],st});
+   let ang=Math.atan2(-(pb2[1]-pa2[1]),pb2[0]-pa2[0])*180/Math.PI; if(ang>90||ang<-90)ang+=180; P.push({t:'text',x:(pa2[0]+pb2[0])/2,y:(pa2[1]+pb2[1])/2-.8,s:2.4,v:String(Math.round(Ld)),a:'m',c:st.c,rot:-ang}) }
+  for(const w of D().views){ if(w.kind!=='section'||w.id===v0.id||!w.line)continue; const [a,b]=w.line, pa=tf(a[0],a[1]), pb=tf(b[0],b[1]), Ls=Math.hypot(b[0]-a[0],b[1]-a[1])||1, d=[-(b[1]-a[1])/Ls,-(b[0]-a[0])/Ls];
+   let st=S1('secline','seen'); if(DOC.selLine===w.id)st={...st,c:'#1f5fd6',w:st.w*1.7};
+   P.push({t:'path',segs:[[pa[0],pa[1],pb[0],pb[1]]],st},{t:'path',segs:[[pa[0],pa[1],pb[0],pb[1]]],st:{w:3,c:'transparent'},vid:w.id});
+   for(const q of [pa,pb]){ const e2=[q[0]+d[0]*10,q[1]+d[1]*10]; P.push({t:'g',x:q[0],y:q[1],rot:0,prims:symPrims(SYM('secmark')||{},{label:w.mark||'A'})},{t:'path',segs:[[q[0]+d[0]*3.6,q[1]+d[1]*3.6,e2[0],e2[1]]],st},
+     {t:'poly',pts:[e2,[e2[0]-d[0]*3-d[1]*1.3,e2[1]-d[1]*3+d[0]*1.3],[e2[0]-d[0]*3+d[1]*1.3,e2[1]-d[1]*3-d[0]*1.3]],st:{w:.1,c:st.c,dash:''},fill:st.c}) } }
+  for(const el of S.elements){ if(el.type!=='ann')continue; const sym=SYM(el.sym); if(!sym)continue; if(sym.kinds&&!sym.kinds.split(',').includes(V.kind))continue;
+   const host=el.on?EL(el.on):null; if(el.on){ if(!host||hide.includes(host.type))continue; if(host.type!=='room'&&!vis.has(host.id))continue }
+   const a=host?ancEl(host):(el.guide&&el.guide[0]); if(!a)continue; const q=tf(a[0]+(el.off?el.off[0]:0),a[1]+(el.off?el.off[1]:0));       // adnotacja = host + odsunięcie: podąża za hostem
+   P.push({t:'g',x:q[0],y:q[1],rot:0,eid:el.id,prims:symPrims(sym,{...propsOf(host),...resolve(el),host:propsOf(host),view:{name:V.name,scale:sc}})}) } }
+ return {P,w:W,h:H,vis,tf,inv:(X,Y)=>[X*sc+box[0],box[3]-Y*sc],sc,kind:V.kind} }
+
+/* Render SVG z listy prymitywów (jednostka = mm papieru, grubości piór w mm). */
+const f3=n=>+(+n).toFixed(3), ptsS=a=>a.map(q=>f3(q[0])+','+f3(q[1])).join(' ');
+const strokeA=st=>`stroke="${st.c||'#000'}" stroke-width="${st.w==null?.25:st.w}" stroke-linecap="round" stroke-linejoin="round"`+(st.dash?` stroke-dasharray="${st.dash}"`:'');
+function patDef(id,f){ const bw=f.bw, bg=f.h==='solid'?(bw?'#555':hexc(f.c)):bw?'#fff':hexc(f.c), ink=bw?'#000':'#222', ln=(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${ink}" stroke-width=".12"/>`; let g='';
+ if(f.h==='diag'||f.h==='cross')g+=ln(0,0,0,2.4); if(f.h==='cross')g+=ln(0,0,2.4,0); if(f.h==='zig')g+=`<path d="M0 .6L.6 1.8L1.2 .6L1.8 1.8L2.4 .6" fill="none" stroke="${ink}" stroke-width=".12"/>`; if(f.h==='dots')g+=`<circle cx=".6" cy=".6" r=".16" fill="${ink}"/><circle cx="1.8" cy="1.6" r=".16" fill="${ink}"/>`;
+ return `<pattern id="${id}" width="2.4" height="2.4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.4" height="2.4" fill="${bg}"/>${g}</pattern>` }
+function svgP(P,defs){ return P.map(p=>{ const eid=p.eid||p.own, da=eid?` data-eid="${eid}"`:'';
+ if(p.t==='fill'){ const id='h'+(p.fill.h+'_'+p.fill.c+'_'+(p.fill.bw?1:0)).replace(/[^\w]/g,''); if(!defs.has(id))defs.set(id,patDef(id,p.fill)); return `<polygon points="${ptsS(p.pts)}" fill="url(#${id})" stroke="none"${da}/>` }
+ if(p.t==='fillp'){ let fl=p.color; if(!fl){ const id='h'+(p.fill.h+'_'+p.fill.c+'_'+(p.fill.bw?1:0)).replace(/[^\w]/g,''); if(!defs.has(id))defs.set(id,patDef(id,p.fill)); fl='url(#'+id+')' } return `<path d="${p.polys.map(q=>'M'+q.map(a=>f3(a[0])+' '+f3(a[1])).join('L')+'Z').join('')}" fill="${fl}" fill-rule="nonzero" stroke="none"${da}/>` }
+ if(p.t==='poly')return `<polygon points="${ptsS(p.pts)}" fill="${p.fill||'none'}" ${strokeA(p.st||{w:.2})}${da}/>`;
+ if(p.t==='path')return p.segs.length?`<path d="${p.segs.map(s=>'M'+f3(s[0])+' '+f3(s[1])+'L'+f3(s[2])+' '+f3(s[3])).join('')}" fill="none" ${strokeA(p.st)}${p.vid?` data-vline="${p.vid}"`:da}/>`:'';
+ if(p.t==='line')return `<line x1="${f3(p.x1)}" y1="${f3(p.y1)}" x2="${f3(p.x2)}" y2="${f3(p.y2)}" ${strokeA({w:p.w||.2,c:p.c})}/>`;
+ if(p.t==='circle')return `<circle cx="${f3(p.x)}" cy="${f3(p.y)}" r="${f3(p.r)}" fill="${p.fill||'none'}" ${strokeA({w:p.w||.2,c:p.c})}/>`;
+ if(p.t==='rect')return `<rect x="${f3(p.x)}" y="${f3(p.y)}" width="${f3(p.w)}" height="${f3(p.h)}" fill="${p.fill||'none'}" ${strokeA({w:p.sw||.2,c:p.c})}/>`;
+ if(p.t==='text')return `<text x="${f3(p.x)}" y="${f3(p.y)}" font-size="${p.s||3}" font-family="Arial,Helvetica,sans-serif" text-anchor="${p.a==='m'?'middle':p.a==='e'?'end':'start'}"${p.b?' font-weight="bold"':''} fill="${p.c||'#000'}"${p.rot?` transform="rotate(${f3(p.rot)} ${f3(p.x)} ${f3(p.y)})"`:''}>${esc(p.v)}</text>`;
+ if(p.t==='g')return `<g transform="translate(${f3(p.x)} ${f3(p.y)})${p.rot?` rotate(${f3(p.rot)})`:''}"${da}>${svgP(p.prims,defs)}</g>`;
+ return '' }).join('') }
+function sheetSvg(sh){ const defs=new Map(); let body='';
+ (sh.vps||[]).forEach((vp,i)=>{ const v=D().views.find(x=>x.id===vp.view); if(!v)return; const d=drawView(v,vp.scale), V=effView(v);
+  body+=`<g data-vp="${i}" transform="translate(${vp.x} ${vp.y})" style="cursor:move"><clipPath id="cp${i}"><rect width="${f3(d.w)}" height="${f3(d.h)}"/></clipPath><rect width="${f3(d.w)}" height="${f3(d.h)}" fill="#fff" stroke="#ccc" stroke-width=".1"/><g clip-path="url(#cp${i})">${svgP(d.P,defs)}</g>`+
+   svgP([{t:'g',x:0,y:d.h+7,rot:0,prims:symPrims(SYM('vptitle')||{},{name:v.name,scale:vp.scale||V.scale||100})}],defs)+`</g>` });
+ const tb=SYM('titleblock')?svgP([{t:'g',x:sh.w-8,y:sh.h-8,rot:0,prims:symPrims(SYM('titleblock'),{project:D().project,sheet:sh.name})}],defs):'';
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sh.w} ${sh.h}" preserveAspectRatio="xMidYMid meet"><defs>${[...defs.values()].join('')}</defs><rect width="${sh.w}" height="${sh.h}" fill="#fff"/><rect x="5" y="5" width="${sh.w-10}" height="${sh.h-10}" fill="none" stroke="#000" stroke-width=".5"/>${body}${tb}</svg>` }
+
+/* ===== Interfejs dokumentacji: lista obiektów, podgląd SVG, generyczny edytor sterowany schematem ===== */
+const DOC={on:false,tab:'views',cur:{views:1,templates:1,sheets:1,styles:1,symbols:'roomtag'},sel:true,vb:{},selLine:null,cv:null,manage:false};
+const TABS=[['views','Widoki'],['templates','Szablony'],['sheets','Arkusze'],['styles','Style linii'],['symbols','Symbole']];
+const VF=[['name','text',0,'Nazwa'],['kind','sel',['plan','ceiling','section'],'Rodzaj'],['template','ref','templates','Szablon'],['mark','text',0,'Oznaczenie'],['scale','num',0,'Skala 1:'],['detail','sel',['','coarse','medium','fine'],'Poziom szczegółowości'],['fillMode','sel',['','color','bw'],'Wypełnienia'],['ann','bool',0,'Adnotacje'],
+ ['range.top','num',0,'Zakres: góra [mm]'],['range.cut','num',0,'Zakres: cięcie [mm]'],['range.bottom','num',0,'Zakres: dół [mm]'],['range.depth','num',0,'Głębokość przekroju [mm]'],['hide','text',0,'Ukryj typy (lista)'],['line','json',0,'Linia przekroju'],['crop','json',0,'Kadr'],['styleOv','json',0,'Nadpisania stylów']];
+const SCH={views:VF,
+ templates:[['name','text',0,'Nazwa'],['base','ref','templates','Szablon bazowy'],...VF.filter(f=>['scale','detail','fillMode','ann','hide','styleOv'].includes(f[0])||f[0].startsWith('range.'))],
+ sheets:[['name','text',0,'Nazwa'],['w','num',0,'Szerokość [mm]'],['h','num',0,'Wysokość [mm]'],['vps','json',0,'Rzutnie [{view,x,y,scale}]']],
+ styles:[['cat','text',0,'Kategoria (* = wszystkie)'],['state','sel',['cut','seen','over','hidden'],'Stan'],['w','num',0,'Pióro [mm]'],['dash','text',0,'Wzór (np. 3 1.5; none)'],['c','text',0,'Kolor']],
+ symbols:[['name','text',0,'Nazwa'],['hostTypes','text',0,'Typy hosta'],['kinds','text',0,'Widoki'],['prims','json',0,'Prymitywy']]};
+const gp=(o,p)=>p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);
+const sp=(o,p,v)=>{ const ks=p.split('.'); let a=o; for(let i=0;i<ks.length-1;i++)a=a[ks[i]]||(a[ks[i]]={}); if(v===undefined)delete a[ks[ks.length-1]]; else a[ks[ks.length-1]]=v };
+const curObj=t=>(D()[t]||[]).find(o=>String(o.id)===String(DOC.cur[t]));
+const lbl=(t,o)=>t==='views'?o.name+' · '+o.kind:t==='styles'?o.cat+' · '+o.state:o.name;
+function fld(o,f,i){ const [p,ty,op,lab]=f, v=gp(o,p), ev=D().views.includes(o)?effView(o):null, ef=ev?gp(ev,p):undefined, ol=x=>x===''&&ef!==undefined?'(dziedziczone: '+ef+')':x, L=`<div class="row"><label title="${esc(lab)}">${esc(lab)}</label>`;
+ if(ty==='sel')return L+`<select data-f="${i}">${op.map(x=>`<option value="${esc(x)}" ${x===(v==null?'':v)?'selected':''}>${esc(ol(x))}</option>`).join('')}</select></div>`;
+ if(ty==='bool')return L+`<select data-f="${i}">${['','true','false'].map(x=>`<option value="${x}" ${x===(v==null?'':String(v))?'selected':''}>${esc(ol(x))}</option>`).join('')}</select></div>`;
+ if(ty==='ref')return L+`<select data-f="${i}"><option value=""></option>${D()[op].map(t=>`<option value="${t.id}" ${t.id===v?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>`;
+ if(ty==='json')return L+`<textarea rows="3" data-f="${i}" style="width:100%;box-sizing:border-box">${esc(v===undefined?'':JSON.stringify(v))}</textarea></div>`;
+ return L+`<input data-f="${i}" value="${esc(v==null?'':v)}"${ef!==undefined&&ty!=='json'?` placeholder="${esc(ef)}"`:''}></div>` }
+function docProps(){ const t=DOC.tab, o=curObj(t), box=$('#props'); if(!o){ box.innerHTML='<h3>Dokumentacja</h3><span class="mu">Wybierz obiekt z listy.</span>'; return }
+ box.innerHTML=tcard(t==='sheets'?'doc':t==='views'?(o.kind==='section'?'section':'plan'):t==='styles'?'style':t==='symbols'?'symbol':'tmpl',lbl(t,o),t==='views'?'Widok dokumentacji':'Obiekt dokumentacji')+psec('dp','Parametry',SCH[t].map((f,i)=>fld(o,f,i)).join(''))+`<div class="pb"><button id="ddel" class="mini danger">Usuń obiekt</button></div>`;
+ $('#ddel').onclick=()=>{ D()[t]=D()[t].filter(x=>x!==o); DOC.cur[t]=(D()[t][0]||{}).id; commit() };
+ box.querySelectorAll('[data-f]').forEach(inp=>inp.onchange=()=>{ const f=SCH[t][+inp.dataset.f], v=inp.value, ty=f[1]; let val;
+  if(ty==='num'){ val=v.trim()===''?undefined:Number(v); if(isNaN(val))return docProps() }
+  else if(ty==='json'){ if(v.trim()==='')val=undefined; else try{val=JSON.parse(v)}catch(e){return docProps()} }
+  else if(ty==='ref')val=v===''?undefined:Number(v); else if(ty==='bool')val=v===''?undefined:v==='true'; else val=v===''?undefined:v;
+  sp(o,f[0],val); commit() }) }
+function addDoc(k){ const Dd=D(), nid=a=>a.reduce((m,x)=>Math.max(m,+x.id||0),0)+1, t0=Dd.templates[0]&&Dd.templates[0].id;
+ if(k==='plan'||k==='ceiling'||k==='section'){ const o={id:nid(Dd.views),name:k==='plan'?'Nowy rzut':k==='ceiling'?'Nowy rzut sufitu':'Nowy przekrój',kind:k,template:t0};
+  if(k==='ceiling')o.range={cut:2400,top:3500,bottom:0}; if(k==='section'){o.mark=String.fromCharCode(65+Dd.views.filter(v=>v.kind==='section').length);o.line=[[-1000,2000],[9000,2000]];o.range={depth:4000}} Dd.views.push(o); DOC.tab='views'; DOC.cur.views=o.id }
+ else if(k==='template'){ const o={id:nid(Dd.templates),name:'Nowy szablon',base:t0}; Dd.templates.push(o); DOC.cur.templates=o.id }
+ else if(k==='sheet'){ const o={id:nid(Dd.sheets),name:'A-0'+nid(Dd.sheets),w:420,h:297,vps:[]}; Dd.sheets.push(o); DOC.cur.sheets=o.id }
+ else if(k==='style'){ const o={id:nid(Dd.styles),cat:'wall',state:'seen',w:.25}; Dd.styles.push(o); DOC.cur.styles=o.id }
+ else if(k==='symbol'){ const o={id:'sym'+nid(Dd.symbols),name:'Nowy symbol',hostTypes:'',kinds:'plan',prims:[{t:'text',x:0,y:0,s:3,v:'{name}',a:'m'}]}; Dd.symbols.push(o); DOC.cur.symbols=o.id }
+ else if(k==='vp'){ const sh=curObj('sheets'), v=curObj('views'); if(!sh||!v)return; sh.vps=sh.vps||[]; sh.vps.push({view:v.id,x:20+10*sh.vps.length,y:20+10*sh.vps.length}) }
+ DOC.sel=true; commit() }
+function docRender(){ const box=$('#doc'); if(!box)return; box.hidden=!DOC.on; box.classList.toggle('slim',!DOC.manage); if(!DOC.on)return; DOC.cv=null;
+ $('#dtabs').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}" class="${k===DOC.tab?'on':''}">${n}</button>`).join('')+'<button data-endm="1" style="margin-left:auto">Zakończ zarządzanie</button>';
+ const t=DOC.tab, items=D()[t]||[], adds={views:[['plan','+ Rzut'],['ceiling','+ Sufit'],['section','+ Przekrój']],templates:[['template','+ Szablon']],sheets:[['sheet','+ Arkusz'],['vp','+ Rzutnia z widoku']],styles:[['style','+ Wiersz']],symbols:[['symbol','+ Symbol']]}[t];
+ $('#dlist').innerHTML='<div class="dadd">'+adds.map(([k,n])=>`<button data-add="${k}">${n}</button>`).join('')+'</div>'+items.map(o=>`<button data-pick="${esc(o.id)}" class="${String(o.id)===String(DOC.cur[t])?'on':''}">${esc(lbl(t,o))}</button>`).join('');
+ let svg=''; try{ const sh=t==='sheets'?curObj('sheets'):null, v=curObj('views'); svg=sh?sheetSvg(sh):v?viewSvg(v):'' }catch(e){ svg='<div class="mu" style="padding:12px">Błąd rysunku: '+esc(e.message)+'</div>' }
+ $('#dview').innerHTML=svg; applyVb() }
+$('#doc').onclick=e=>{ const b=e.target.closest&&e.target.closest('button'); if(!b)return; const d=b.dataset;
+ if(d.tab){DOC.tab=d.tab;DOC.sel=true} else if(d.pick!==undefined){DOC.cur[DOC.tab]=d.pick;DOC.sel=true} else if(d.add){addDoc(d.add);return} else if(d.fit){delete DOC.vb[vbKey()]} else if(d.endm){DOC.manage=false;applyTab();return} else return; props(); docRender() };
+/* ===== UNIWERSALNA INTERAKCJA: te same uchwyty, przesuwanie i dodawanie w 3D, podglądzie WebGL i rysunku SVG =====
+   Powierzchnia (surface) dostarcza tylko: punkt modelu pod kursorem, trafienie w uchwyt i trafienie w element.
+   Cała reszta (co edytuje uchwyt, jak przesuwa się element, adnotacja, okno na ścianie) jest w danych elementu. */
+function handlesOf(el){ if(!el)return[]; const T=TY()[el.type]; if(!T)return[];
+ if(el.type==='ann'){ if(el.on){ const h=EL(el.on), a=h&&ancEl(h); if(!a)return[]; const o=el.off||[0,0]; return [{p:[a[0]+o[0],a[1]+o[1]],set:q=>{el.off=[q[0]-a[0],q[1]-a[1]]}}] }
+  return el.guide[0]?[{p:el.guide[0],set:q=>{el.guide[0]=q}}]:[] }
+ if(el.host){ const a=ancEl(el); return a?[{p:a,set:q=>{const h=hostAt(q); if(h){el.host=h.id;el.s=h.s}}}]:[] }
+ if(T.kind==='dim'||!el.guide)return[];
+ return el.guide.map((p,i)=>({p,set:q=>{el.guide[i]=q}})) }
+const moveSnap=el=>JSON.stringify([el.guide,el.off,el.s,el.host]);
+function moveBy(el,o,dx,dy,p){ if(el.type==='ann'&&el.on)el.off=[(o[1]?o[1][0]:0)+dx,(o[1]?o[1][1]:0)+dy]; else if(el.host){ const h=hostAt(p); if(h){el.host=h.id;el.s=h.s} } else el.guide=o[0].map(q=>[q[0]+dx,q[1]+dy]) }
+function gDown(e,Sf){ mv=null; if(Sf.kind==='gl'&&view==='sec'){pick(e);return false}
+ const hi=Sf.hitH(e), el0=sel&&EL(sel);
+ if(hi>=0&&el0)mv={k:'h',i:hi,m:0}; else{ Sf.pick(e); const el=sel&&EL(sel); if(el)mv={k:'e',p0:Sf.pt(e,0,true),o:moveSnap(el),m:0} }
+ if(mv){ mv.last=moveSnap(EL(sel)); Sf.capture(e) } return !!mv }
+function gMove(e,Sf){ const el=EL(sel); if(!el||!mv)return; const hs=handlesOf(el);
+ if(mv.k==='h'){ const p=Sf.pt(e,el.id); if(!p||!hs[mv.i])return; hs[mv.i].set(p) }
+ else{ const p=Sf.pt(e,0,true); if(!p||!mv.p0)return; const dx=Math.round((p[0]-mv.p0[0])/100)*100, dy=Math.round((p[1]-mv.p0[1])/100)*100; moveBy(el,JSON.parse(mv.o),dx,dy,p) }
+ const a=moveSnap(el); if(a!==mv.last){mv.last=a;mv.m=1;refresh()} }
+function gUp(){ const m=mv&&mv.m; mv=null; if(m)commit() }
+const GLS={kind:'gl',pt:(e,s,r)=>ground(e,s,r),hitH:e=>{RC.setFromCamera(ndc(e),cam); const h=RC.intersectObjects(hg.children)[0]; return h?h.object.userData.h:-1},pick:e=>pick(e),capture:e=>cv.setPointerCapture(e.pointerId)};
+function snapP(p,skip,tol){ let q=[Math.round(p[0]/100)*100,Math.round(p[1]/100)*100]; for(const el of S.elements)if(el.id!==skip)for(const g of el.guide)if(Math.hypot(g[0]-p[0],g[1]-p[1])<tol)q=[g[0],g[1]]; return q }
+const svgEl=()=>$('#dview').querySelector('svg');
+function svgPt(e){ const s=svgEl(); if(!s)return null; const r=s.getBoundingClientRect(), vb=(s.getAttribute('viewBox')||'0 0 1 1').split(/[ ,]+/).map(Number), k=Math.min(r.width/vb[2],r.height/vb[3]);
+ return {x:vb[0]+(e.clientX-r.left-(r.width-vb[2]*k)/2)/k,y:vb[1]+(e.clientY-r.top-(r.height-vb[3]*k)/2)/k,k,vb} }
+const SVS={kind:'svg',
+ pt(e,skip,raw){ const dv=DOC.cv, q=svgPt(e); if(!dv||!q||dv.kind==='section')return null; const p=dv.inv(q.x,q.y); return raw?p:snapP(p,skip,dv.sc*3) },
+ hitH(e){ const t=e.target.closest&&e.target.closest('[data-h]'); return t?+t.dataset.h:-1 },
+ pick(e){ const t=e.target.closest&&e.target.closest('[data-eid]'); sel=t?+t.dataset.eid:null; DOC.selLine=null; DOC.sel=!t; refresh() },
+ capture(e){ $('#dview').setPointerCapture(e.pointerId) } };
+const vbKey=()=>DOC.tab==='sheets'?'s'+DOC.cur.sheets:'v'+DOC.cur.views;
+function applyVb(){ const s=svgEl(), v=DOC.vb[vbKey()]; if(s&&v)s.setAttribute('viewBox',v.map(f3).join(' ')) }
+function newSection(A,B){ if(Math.hypot(B[0]-A[0],B[1]-A[1])<300)return; const Dd=D(), id=Dd.views.reduce((m,x)=>Math.max(m,+x.id||0),0)+1, mark=String.fromCharCode(65+Dd.views.filter(v=>v.kind==='section').length);
+ Dd.views.push({id,name:'Przekrój '+mark+'-'+mark,kind:'section',template:Dd.templates[0]&&Dd.templates[0].id,mark,line:[A,B],range:{depth:4000}}); DOC.cur.views=id; DOC.selLine=id; DOC.sel=true; sel=null; commit() }
+let dd=null, pan=null, ld=null;
+function startPan(e){ const q=svgPt(e); if(!q)return; pan={x:e.clientX,y:e.clientY,vb:q.vb,k:q.k}; $('#dview').setPointerCapture(e.pointerId) }
+function lineDown(e){ const h=e.target.closest&&e.target.closest('[data-lh]'), l=e.target.closest&&e.target.closest('[data-vline]'), vid=h?DOC.selLine:l?+l.dataset.vline:null, v=vid&&D().views.find(x=>x.id===vid); if(!v||!v.line)return false;
+ DOC.selLine=vid; DOC.cur.views=vid; DOC.sel=true; sel=null; ld={v,i:h?+h.dataset.lh:-1,p0:SVS.pt(e,0,true),o:JSON.stringify(v.line),m:0}; $('#dview').setPointerCapture(e.pointerId); props(); docRender(); return true }
+function lineMove(e){ const p=SVS.pt(e,0,true); if(!p||!ld.p0)return; const o=JSON.parse(ld.o), r=x=>Math.round(x/100)*100;
+ if(ld.i>=0)ld.v.line[ld.i]=[r(p[0]),r(p[1])]; else{ const dx=r(p[0]-ld.p0[0]), dy=r(p[1]-ld.p0[1]); ld.v.line=o.map(q=>[q[0]+dx,q[1]+dy]) } ld.m=1; docRender() }
+function ovl(e){ const s=svgEl(), g=s&&s.querySelector('#ovl'), p=SVS.pt(e); if(!g||!p||!DOC.cv)return; g.innerHTML=`<polyline points="${[...pend,p].map(q=>{const t=DOC.cv.tf(q[0],q[1]);return t[0]+','+t[1]}).join(' ')}" fill="none" stroke="#1f5fd6" stroke-width=".4" stroke-dasharray="2 1"/>` }
+$('#dview').onpointerdown=e=>{ if(e.button===1||e.button===2){startPan(e);return}
+ if(DOC.tab==='sheets'){ const g=e.target.closest&&e.target.closest('[data-vp]'), sh=curObj('sheets'), svg=svgEl();
+  if(g&&sh&&svg){ const r=svg.getBoundingClientRect(), vp=sh.vps[+g.dataset.vp], q=svgPt(e); dd={vp,k:1/q.k,x0:e.clientX,y0:e.clientY,ox:vp.x,oy:vp.y,m:0}; $('#dview').setPointerCapture(e.pointerId); return } startPan(e); return }
+ const dv=DOC.cv; if(!dv){startPan(e);return}
+ if(dv.kind==='section'){ SVS.pick(e); if(!e.target.closest('[data-eid]'))startPan(e); return }
+ if(tool==='secline'||(tool!=='select'&&TY()[tool])){ const p=SVS.pt(e); if(p)clickAt(p); return }                     // dodawanie: to samo narzędzie co w 3D
+ if(lineDown(e))return; if(gDown(e,SVS))return; startPan(e) };
+$('#dview').onpointermove=e=>{ { const q=SVS.pt(e,0,true); if(q)crd(q) }
+ if(pan){ DOC.vb[vbKey()]=[pan.vb[0]-(e.clientX-pan.x)/pan.k,pan.vb[1]-(e.clientY-pan.y)/pan.k,pan.vb[2],pan.vb[3]]; applyVb(); return }
+ if(dd){ dd.vp.x=Math.round(dd.ox+(e.clientX-dd.x0)*dd.k); dd.vp.y=Math.round(dd.oy+(e.clientY-dd.y0)*dd.k); dd.m=1; docRender(); return }
+ if(ld){ lineMove(e); return } if(mv){ gMove(e,SVS); return } if(tool!=='select'&&pend.length)ovl(e) };
+$('#dview').onpointerup=()=>{ pan=null; const m=dd&&dd.m; dd=null; if(m)commit(); if(ld){const lm=ld.m; ld=null; if(lm)commit()} gUp() };
+$('#dview').onwheel=e=>{ e.preventDefault(); const q=svgPt(e); if(!q)return; const f=Math.exp(e.deltaY*.0015), v=q.vb; DOC.vb[vbKey()]=[q.x-(q.x-v[0])*f,q.y-(q.y-v[1])*f,v[2]*f,v[3]*f]; applyVb() };
+$('#dview').ondblclick=e=>{ if(tool==='select'&&!(e.target.closest&&e.target.closest('[data-eid],[data-vline],[data-h]'))){ delete DOC.vb[vbKey()]; docRender() } };
+$('#docb').onclick=()=>{ if(DOC.on&&!DOC.manage)open3D(); else{ const t=OPEN.find(x=>x.k!=='3d'); if(t)openTab(t); else openView((D().views[0]||{}).id) } };
+function viewSvg(v){ const d=drawView(v), defs=new Map(), body=svgP(d.P,defs); DOC.cv={tf:d.tf,inv:d.inv,kind:d.kind,sc:d.sc}; let hd='', ov='';
+ if(d.kind!=='section'){ const el=sel&&EL(sel), hs=(x,y,a)=>`<rect ${a} x="${f3(x-1.1)}" y="${f3(y-1.1)}" width="2.2" height="2.2" fill="#1f5fd6" stroke="#fff" stroke-width=".25" style="cursor:move"/>`;
+  if(el)hd+=handlesOf(el).map((h,i)=>{ const t=d.tf(h.p[0],h.p[1]); return hs(t[0],t[1],`data-h="${i}"`) }).join('');
+  const sl=DOC.selLine&&D().views.find(x=>x.id===DOC.selLine); if(sl&&sl.line)hd+=sl.line.map((q,i)=>{ const t=d.tf(q[0],q[1]); return hs(t[0],t[1],`data-lh="${i}"`) }).join('');
+  if(tool!=='select'&&pend.length)ov=`<polyline points="${pend.map(q=>{const t=d.tf(q[0],q[1]);return t[0]+','+t[1]}).join(' ')}" fill="none" stroke="#1f5fd6" stroke-width=".4" stroke-dasharray="2 1"/>` }
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f3(d.w)} ${f3(d.h)}" preserveAspectRatio="xMidYMid meet"><defs>${[...defs.values()].join('')}</defs><rect width="${f3(d.w)}" height="${f3(d.h)}" fill="#fff"/>${body}<g id="hdl">${hd}</g><g id="ovl">${ov}</g></svg>` }
+
+function annRows(el){ const sy=D().symbols.filter(s=>!['titleblock','vptitle','secmark'].includes(s.id));
+ return `<div class="row"><label>symbol</label><select data-s="a" data-k="sym">${sy.map(s=>`<option value="${esc(s.id)}" ${s.id===el.sym?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>`+
+  `<div class="row"><label>host (id)</label><input data-s="a" data-k="on" value="${el.on==null?'':el.on}"></div><div class="row"><label>odsunięcie x, y</label><span style="display:flex;gap:4px"><input data-s="a" data-k="ox" value="${el.off?el.off[0]:0}"><input data-s="a" data-k="oy" value="${el.off?el.off[1]:0}"></span></div>`+
+  `<div class="row"><label>tekst</label><input data-s="a" data-k="text" value="${esc((el.params&&el.params.text)||'')}"></div>` }
+
+/* ========== 12. POWŁOKA INTERFEJSU: pasek tytułu, karty wstążki, przeglądarka projektu, karty widoków, właściwości, pasek stanu ==========
+   Interfejs jest tylko widokiem na dane: karty i panele wstążki to statyczny HTML, a to, co zależy od stanu (karta kontekstowa,
+   drzewo projektu, zakładki widoków, właściwości) powstaje z S i D(). Nowy typ lub widok pojawia się w UI bez zmian kodu. */
+const ic=(n,s=26)=>`<svg class="ic" width="${s}" height="${s}"><use href="#i-${n}"/></svg>`;
+const PSX={sched:false,type:false}, PBX={}, KT=['select','wall','column','beam','steel','slab','roof','rafter','posts','window','door','room','dim','ann','secline'];
+let RTAB='arch', CTXP='arch', CTXK='', OPEN=[{k:'3d'}], ACT=0, PBH='', VTH='', RIB='';
+const pbo=(k,d)=>PBX[k]===undefined?(d===undefined?true:d):PBX[k];
+const tabLabel=t=>t.k==='3d'?'{3D}':t.k==='v'?((D().views.find(v=>v.id===t.id)||{}).name||'?'):((D().sheets.find(s=>s.id===t.id)||{}).name||'?');
+const KIND_PL={plan:'Plan podłogi',ceiling:'Plan sufitu',section:'Przekrój'};
+const HINT={select:'Kliknij, aby zaznaczyć. Przeciągnij element, aby go przesunąć; uchwyty zmieniają punkty. Dwuklik na ścianie: edycja profilu.',wall:'Kliknij punkt początkowy, potem kolejne punkty; dwuklik kończy, Esc anuluje.',column:'Kliknij, aby umieścić.',beam:'Klikaj punkty ścieżki, Enter kończy.',steel:'Klikaj punkty ścieżki, Enter kończy.',slab:'Klikaj narożniki obrysu, Enter zamyka.',roof:'Klikaj narożniki obrysu dachu, Enter zamyka.',rafter:'Dwa kliknięcia wyznaczają linię okapu.',posts:'Dwa kliknięcia wyznaczają linię słupków.',window:'Kliknij blisko ściany.',door:'Kliknij blisko ściany.',room:'Klikaj narożniki pomieszczenia, Enter zamyka.',dim:'Kliknij dwa punkty (przyciąganie do punktów elementów).',ann:'Kliknij pomieszczenie, okno lub dach (albo puste miejsce na opis).',secline:'Dwa kliknięcia wyznaczają linię przekroju.'};
+const hud=()=>{ $('#hud').textContent=HINT[tool]||('Rysujesz: '+(TY()[tool]||{}).name); shell() };
+const crd=p=>{ $('#coords').textContent=p?`x ${Math.round(p[0])} mm   y ${Math.round(p[1])} mm`:'x —  y —' };
+function tools(){ const oth=Object.entries(TY()).filter(([k])=>!KT.includes(k)), g=$('#tg-other');
+ if(g){ g.hidden=!oth.length; g.innerHTML=`<div class="rgb">${oth.map(([k,t])=>`<button class="rb" data-t="${k}">${ic('plus')}<span>${esc(t.name)}</span></button>`).join('')}</div><div class="rgt">Inne typy</div>` }
+ document.querySelectorAll('[data-t]').forEach(b=>{ b.classList.toggle('on',b.dataset.t===tool); b.onclick=()=>{ tool=b.dataset.t; pend=[]; tools(); hud(); drawPrev(); docRender() } }) }
+const delSel=()=>{ if(!sel)return; S.elements=S.elements.filter(x=>x.id!==sel&&x.host!==sel&&x.on!==sel); sel=null; commit() };
+function toggleP(c){ $('#work').classList.toggle(c); setTimeout(()=>{ place() },0) }
+
+/* zakładki widoków: {3D}, widoki dokumentacji i arkusze otwierane z przeglądarki projektu */
+function applyTab(){ const t=OPEN[ACT]||OPEN[0]; DOC.manage=false; DOC.selLine=null;
+ if(t.k==='3d')DOC.on=false; else{ DOC.on=true; DOC.sel=true; if(t.k==='v'){DOC.tab='views';DOC.cur.views=t.id} else{DOC.tab='sheets';DOC.cur.sheets=t.id} }
+ sel=null; refresh() }
+function openTab(t){ let i=OPEN.findIndex(x=>x.k===t.k&&x.id===t.id); if(i<0){OPEN.push(t);i=OPEN.length-1} ACT=i; applyTab() }
+const openView=id=>openTab({k:'v',id}), openSheet=id=>openTab({k:'s',id}), open3D=()=>{ ACT=0; applyTab() };
+function closeTab(i){ if(i<1)return; OPEN.splice(i,1); ACT=Math.max(0,Math.min(ACT>=i?ACT-1:ACT,OPEN.length-1)); applyTab() }
+
+/* karta kontekstowa: zależy od zaznaczenia albo aktywnego narzędzia */
+function ctxInfo(el){ const g=(t,b)=>`<div class="rg"><div class="rgb">${b}</div><div class="rgt">${t}</div></div>`, b=(a,i,l)=>`<button class="rb" data-act="${a}">${ic(i)}<span>${l}</span></button>`;
+ if(el){ const T=TY()[el.type]; let h=g('Wybierz',b('select','select','Modyfikuj'))+g('Właściwości',b('props','props','Właściwości')+b('typeprops','typep','Właściwości typu'));
+  if(el.type==='wall')h+=g('Tryb',b('pedit','editp','Edytuj profil')+(el.prof?b('prst','wall','Prostokąt'):''));
+  return {label:'Modyfikuj | '+T.name,html:h+g('Modyfikuj',b('del','trash','Usuń'))} }
+ const T=TY()[tool]; return {label:'Rysuj | '+T.name,html:g('Wybierz',b('select','select','Modyfikuj'))+g('Rysowanie',b('finish','check','Zakończ')+b('cancel','x','Anuluj'))} }
+function doAct(a){
+ if(a==='select'||a==='cancel'){ pend=[]; tool='select'; tools(); hud(); drawPrev(); docRender() }
+ else if(a==='finish')finish(); else if(a==='del')delSel();
+ else if(a==='pedit'){ const e=sel&&EL(sel); if(e)enterProfile(e) } else if(a==='prst'){ const e=sel&&EL(sel); if(e){delete e.prof;commit()} }
+ else if(a==='props'){ $('#work').classList.remove('noprop'); place() } else if(a==='typeprops'){ PSX.type=!PSX.type; $('#work').classList.remove('noprop'); props() }
+ else if(a==='tpb')toggleP('nopb'); else if(a==='tprop')toggleP('noprop');
+ else if(a==='sched'){ PSX.sched=true; $('#work').classList.remove('noprop'); shell() } else if(a==='proj'){ sel=null; $('#work').classList.remove('noprop'); refresh() }
+ else if(a==='fit'){ if(DOC.on){ delete DOC.vb[vbKey()]; docRender() } else{ V.az=-.8; V.el=.5; V.d=17000; V.t.set(4000,3000,1200); place() } }
+ else if(['undo','redo','demo','clr','copy','perf'].includes(a))$('#'+a).click();
+ else if(a.startsWith('m:')){ DOC.manage=true; DOC.on=true; DOC.tab=a.slice(2); DOC.sel=true; refresh() } }
+function setTab(t){ RTAB=t; document.querySelectorAll('#rtabs [data-rt]').forEach(b=>b.classList.toggle('on',b.dataset.rt===t)); document.querySelectorAll('#ribbon .rp').forEach(p=>p.classList.toggle('on',p.id==='rp-'+t)) }
+function pbHtml(){ const q=String(($('#pbq')||{}).value||'').toLowerCase(), Dd=D(), f=l=>!q||String(l).toLowerCase().includes(q), av=DOC.on&&!DOC.manage&&DOC.tab==='views'?DOC.cur.views:null, as=DOC.on&&!DOC.manage&&DOC.tab==='sheets'?DOC.cur.sheets:null;
+ const nd=(k,l,body,d)=>`<div class="pbn"><div class="pbh" data-pbx="${k}">${pbo(k,d)?'▾':'▸'} ${l}</div>${pbo(k,d)?`<div class="pbb">${body}</div>`:''}</div>`, it=(a,l,on)=>`<div class="pbi${on?' on':''}" ${a}>${esc(l)}</div>`;
+ const vl=kd=>Dd.views.filter(v=>v.kind===kd&&f(v.name)).map(v=>it(`data-ov="${v.id}"`,v.name,String(av)===String(v.id))).join('');
+ const views=nd('v_plan','Rzuty pięter',vl('plan'))+nd('v_ceil','Plany sufitów',vl('ceiling'))+nd('v_sec','Przekroje',vl('section'))+nd('v_3d','Widoki 3D',it('data-o3="1"','{3D}',!DOC.on))+nd('v_sh','Arkusze',Dd.sheets.filter(s=>f(s.name)).map(s=>it(`data-os="${s.id}"`,s.name,String(as)===String(s.id))).join(''));
+ return nd('views','Widoki (wszystkie)',views)+nd('sch','Zestawienia / ilości',it('data-pbact="sched"','Zestawienie elementów',PSX.sched),false)+
+  nd('fam','Rodziny (typy)',Object.entries(TY()).filter(([k,t])=>f(t.name)).map(([k,t])=>it(`data-pbt="${k}"`,t.name,tool===k)).join(''),false)+
+  nd('set','Ustawienia dokumentacji',it('data-pbact="m:templates"','Szablony widoków')+it('data-pbact="m:styles"','Style linii')+it('data-pbact="m:symbols"','Symbole')+it('data-pbact="m:sheets"','Arkusze (lista)'),false) }
+function shell(){ if(!$('#app'))return;
+ OPEN=OPEN.filter(t=>t.k==='3d'||(t.k==='v'&&D().views.some(v=>v.id===t.id))||(t.k==='s'&&D().sheets.some(s=>s.id===t.id))); ACT=Math.max(0,Math.min(ACT,OPEN.length-1));
+ const el=sel&&EL(sel), key=el?'s'+el.type:(tool!=='select'&&TY()[tool]?'t'+tool:''), cx=key?ctxInfo(el):null;
+ if(key!==CTXK){ CTXK=key; if(key){ if(RTAB!=='ctx')CTXP=RTAB; setTab('ctx') } else if(RTAB==='ctx')setTab(CTXP) }
+ const rt=$('#rt-ctx'); rt.hidden=!cx; if(cx){ rt.textContent=cx.label; if(cx.html!==RIB){ RIB=cx.html; $('#rp-ctx').innerHTML=cx.html } }
+ const t=OPEN[ACT]||OPEN[0], vv=t.k==='v'?D().views.find(v=>v.id===t.id):null, ev=vv?effView(vv):null;
+ $('#optbar').innerHTML=`<span class="obl">${esc(cx?cx.label:'Modyfikuj')}</span>${PM?'<span>Edycja profilu ściany: Enter zatwierdza, Esc anuluje</span>':''}`;
+ $('#ttl').textContent='Projekt · '+(t.k==='3d'?'Widok 3D: {3D}':t.k==='v'?(KIND_PL[vv?vv.kind:'plan']+': '+tabLabel(t)):'Arkusz: '+tabLabel(t));
+ const vh=OPEN.map((x,i)=>`<div class="vt${i===ACT?' on':''}" data-vt="${i}">${esc(tabLabel(x))}${i?`<span class="x" data-vx="${i}">×</span>`:''}</div>`).join(''); if(vh!==VTH){ VTH=vh; $('#vtabs').innerHTML=vh }
+ const ph=pbHtml(); if(ph!==PBH){ PBH=ph; $('#pbt').innerHTML=ph }
+ $('#vcname').textContent=tabLabel(t); const sc=$('#vcscale'), dt=$('#vcdet'), fl=$('#vcfill'); sc.disabled=dt.disabled=fl.disabled=!vv;
+ if(ev){ sc.value=String(ev.scale); dt.value=ev.detail; fl.textContent=ev.fillMode==='bw'?'Czarno-biały':'Kolor' }
+ $('#sched').hidden=!PSX.sched; const si=$('#schedbox').querySelector&&$('#schedbox').querySelector('.ph i'); if(si)si.textContent=PSX.sched?'▾':'▸';
+ $('#selc').textContent='▼ :'+(sel?1:0) }
+$('#rtabs').onclick=e=>{ const b=e.target.closest&&e.target.closest('[data-rt]'); if(!b)return; if(b.dataset.rt!=='ctx')CTXP=b.dataset.rt; setTab(b.dataset.rt) };
+$('#ribbon').onclick=e=>{ const b=e.target.closest&&e.target.closest('[data-act]'); if(b)doAct(b.dataset.act) };
+$('#titlebar').onclick=e=>{ const b=e.target.closest&&e.target.closest('button'); if(!b)return; if(b.id==='homeb')open3D(); else if(b.id==='filem'){ const m=$('#filemenu'); m.hidden=!m.hidden; e.stopPropagation() } else if(b.id==='saveb')$('#copy').click(); else if(b.id==='themeb'){ const r=document.documentElement; if(r)r.dataset.theme=r.dataset.theme==='dark'?'light':'dark' } else if(b.closest('#filemenu'))$('#filemenu').hidden=true };
+addEventListener('click',e=>{ if(!(e.target.closest&&e.target.closest('#filem,#filemenu')))$('#filemenu').hidden=true });
+$('#pb').onclick=e=>{ const t=e.target, c=x=>t.closest&&t.closest(x);
+ if(c('[data-act]'))return doAct(c('[data-act]').dataset.act);
+ const px=c('[data-pbx]'); if(px){ const k=px.dataset.pbx; PBX[k]=!pbo(k,['sch','fam','set'].includes(k)?false:true); PBH=''; return shell() }
+ const ov=c('[data-ov]'); if(ov)return openView(+ov.dataset.ov); const os=c('[data-os]'); if(os)return openSheet(+os.dataset.os); if(c('[data-o3]'))return open3D();
+ const pt=c('[data-pbt]'); if(pt){ tool=pt.dataset.pbt; pend=[]; tools(); hud(); return }
+ const pa=c('[data-pbact]'); if(pa)doAct(pa.dataset.pbact) };
+$('#pbq').oninput=()=>{ PBH=''; shell() };
+$('#vtabs').onclick=e=>{ const x=e.target.closest&&e.target.closest('[data-vx]'); if(x)return closeTab(+x.dataset.vx); const v=e.target.closest&&e.target.closest('[data-vt]'); if(v){ ACT=+v.dataset.vt; applyTab() } };
+$('#side').onclick=e=>{ const t=e.target, ph=t.closest&&t.closest('[data-ps]'), a=t.closest&&t.closest('[data-act]');
+ if(ph){ const k=ph.dataset.ps; PSX[k]=!(PSX[k]===undefined?true:PSX[k]); if(k==='sched')shell(); else props() } else if(a)doAct(a.dataset.act) };
+$('#vcscale').onchange=e=>{ const v=curObj('views'); if(v&&DOC.on){ v.scale=+e.target.value; commit() } };
+$('#vcdet').onchange=e=>{ const v=curObj('views'); if(v&&DOC.on){ v.detail=e.target.value; commit() } };
+$('#vcfill').onclick=()=>{ const v=curObj('views'); if(v&&DOC.on){ v.fillMode=effView(v).fillMode==='bw'?'color':'bw'; commit() } };
+$('#vcfit').onclick=()=>doAct('fit');
+
+/* właściwości w sekcjach (jak w wzorcowym interfejsie): karta typu, wymiary obliczone, parametry, inne, typ wspólny */
+const trow=(l,inner,tt)=>`<div class="row"><label title="${esc(tt||l)}">${esc(l)}</label>${inner}</div>`;
+const pinp=(s,k,v,ph)=>`<input data-s="${s}" data-k="${k}" value="${esc(v)}"${ph!==undefined?` placeholder="${esc(ph)}"`:''}>`;
+const rov=v=>`<span class="rov">${esc(v)}</span>`;
+function psec(k,title,body,def){ const o=PSX[k]===undefined?(def===undefined?true:def):PSX[k]; return `<div class="psec"><div class="ph" data-ps="${k}"><span>${title}</span><i>${o?'▾':'▸'}</i></div>${o?`<div class="pb">${body}</div>`:''}</div>` }
+const tcard=(icon,title,sub)=>`<div class="tcard">${ic(icon,30)}<div class="tct"><b>${esc(title)}</b><span>${esc(sub||'')}</span></div><i>▾</i></div>`;
+const fmt=v=>typeof v==='number'?+v.toFixed(2):v;
+const ptTxt=p=>p?`${Math.round(p[0])} mm, ${Math.round(p[1])} mm`:'';
+function props(){ if(DOC.on&&DOC.sel)return docProps(); const el=sel&&EL(sel), box=$('#props');
+ if(!el){ const pr=D().project, vv=DOC.on?curObj(DOC.tab==='sheets'?'sheets':'views'):null;
+  box.innerHTML=tcard(DOC.on?'plan':'cube',DOC.on?(vv?vv.name:'Widok'):'Widok 3D',DOC.on?'Widok dokumentacji':'Model przestrzenny')+
+   psec('proj','Projekt',trow('Nazwa',pinp('pj','name',pr.name))+trow('Autor',pinp('pj','author',pr.author))+trow('Data',pinp('pj','date',pr.date)))+psec('stat','Statystyki',trow('Elementy',rov(S.elements.length))+trow('Typy',rov(Object.keys(TY()).length)));
+  box.querySelectorAll('input').forEach(i=>i.onchange=()=>{ D().project[i.dataset.k]=i.value; commit() }); return }
+ const T=TY()[el.type], r=resolve(el), c=cache.get(el.id)||{}, keys=Object.keys(T.params), g=el.guide||[], pp=propsOf(el);
+ let h=tcard(el.type,T.name,T.layers?'Warstwy · '+thick(el)+' mm':'#'+el.id)+`<div class="prow2"><span>${esc(T.name)} (1)</span><button class="mini" data-act="typeprops">Edytuj typ</button></div>`;
+ if(T.layers)h+=`<div class="lstrip">${T.layers.map(l=>`<i style="flex:${l.t};background:${hexc(l.c)}" title="${esc(l.n)} ${l.t} mm"></i>`).join('')}</div><div class="mu small">Linia lokalizacji: oś ściany</div>`;
+ h+=psec('par','Parametry (instancja)',keys.map(k=>trow(k,pinp('i',k,el.params[k]??'',fmt(r[k])))).join('')+(el.host?trow('pozycja s',pinp('s','s',el.s)):''));
+ const dim=[]; if(T.kind==='line'||T.kind==='ann'&&0)dim.push(trow('Długość',rov(Math.round(glen(g))+' mm'))); if(T.layers)dim.push(trow('Grubość',rov(thick(el)+' mm')));
+ if(c.area)dim.push(trow('Powierzchnia',rov(c.area.toFixed(2)+' m²'))); if(c.vol)dim.push(trow('Objętość',rov((c.vol/1e9).toFixed(3)+' m³'))); if(T.kind==='poly'&&g.length>2)dim.push(trow('Obwód',rov(pp.perim+' m')));
+ if(dim.length)h+=psec('dim','Wymiary',dim.join(''));
+ let oth=''; if(T.kind==='line'&&g.length>1)oth+=trow('Start',pinp('gp','0',ptTxt(g[0])))+trow('Koniec',pinp('gp',String(g.length-1),ptTxt(g[g.length-1]))); else if(T.kind==='point'&&g[0])oth+=trow('Położenie',pinp('gp','0',ptTxt(g[0])));
+ if(el.type==='ann')oth+=annRows(el); if(oth)h+=psec('oth','Inne',oth);
+ let tb=keys.map(k=>trow(k,pinp('t',k,T.params[k]))).join('');
+ if(T.gen==='sweep')tb+=trow('profil',pinp('p','p',T.profile,'rect / ipe / round'));
+ if(!T.layers&&!['opening','none','roof'].includes(T.gen))tb+=trow('priorytet',pinp('tp','tp',T.pr??PRI[el.type]??4),'priorytet złączenia (wyższy wygrywa)');
+ if(T.layers)tb+=`<div class="mu small" style="padding-left:0">Warstwy: grubość [mm] · priorytet</div>`+T.layers.map((l,i)=>trow(l.n,`<span style="display:flex;gap:4px"><input data-s="l" data-k="${i}" value="${l.t}" title="grubość [mm]"><input data-s="lp" data-k="${i}" value="${l.p??3}" title="priorytet"></span>`)).join('');
+ h+=psec('type','Typ „'+esc(T.name)+'” (wspólny)',tb,false)+`<div class="pb"><button class="mini danger" data-act="del">Usuń element</button></div>`;
+ box.innerHTML=h;
+ box.querySelectorAll('input,select').forEach(i=>i.onchange=()=>{ const v=i.value.trim(), val=v===''?null:v[0]==='='?v:(isNaN(Number(v))?v:Number(v)), k=i.dataset.k;
+  if(i.dataset.s==='p'){ if(PROFILES[v]){T.profile=v;commit()} else props(); return }
+  if(i.dataset.s==='gp'){ const nums=v.match(/-?\d+(?:\.\d+)?/g); if(!nums||nums.length<2)return props(); g[+k]=[+nums[0],+nums[1]]; commit(); return }
+  if(i.dataset.s==='a'){ if(k==='sym')el.sym=v; else if(k==='on')el.on=v===''?undefined:+v; else if(k==='ox'||k==='oy'){el.off=el.off||[0,0];el.off[k==='ox'?0:1]=+v||0} else{el.params=el.params||{};el.params[k]=v} commit(); return }
+  if(val!==null&&typeof val==='number'&&isNaN(val))return props();
+  if(i.dataset.s==='i'){ val===null?delete el.params[k]:el.params[k]=val } else if(i.dataset.s==='t'&&val!==null)T.params[k]=val;
+  else if(i.dataset.s==='l'&&val!==null)T.layers[k].t=val; else if(i.dataset.s==='lp'&&val!==null)T.layers[k].p=val; else if(i.dataset.s==='tp'&&val!==null)T.pr=val; else if(i.dataset.s==='s'&&val!==null)el.s=val; commit() }) }
+
+/* ========== 9. DANE PRZYKŁADOWE i start ========== */
+function demo(){ S={n:0,types:DEFAULT_TYPES(),elements:[]}; const P=[[0,0],[8000,0],[8000,6000],[0,6000]];
+ P.forEach((p,i)=>S.elements.push({id:++S.n,type:"wall",params:{},guide:[p,P[(i+1)%4]]}));
+ const w=id=>S.elements.find(e=>e.id===id); const O=(t,h,s)=>S.elements.push({id:++S.n,type:t,params:{},guide:[],host:h,s});
+ O("window",1,2000);O("window",1,6000);O("door",2,3000);O("window",3,4000);O("window",4,3000);
+ S.elements.push({id:++S.n,type:"slab",params:{z:0},guide:P}, {id:++S.n,type:"slab",params:{},guide:P},
+  {id:++S.n,type:"column",params:{},guide:[[4000,3000]]},{id:++S.n,type:"column",params:{},guide:[[0,0]]},{id:++S.n,type:"beam",params:{},guide:[[0,3000],[8000,3000]]},{id:++S.n,type:"steel",params:{},guide:[[0,1500],[8000,1500]]},{id:++S.n,type:"posts",params:{},guide:[[0,-600],[8000,-600]]},{id:++S.n,type:"roof",params:{ang:30,ov:300,z:"=H+420"},guide:P},
+  {id:++S.n,type:"dim",params:{},guide:[],refs:[{id:1,i:0},{id:1,i:1}]},{id:++S.n,type:"dim",params:{},guide:[],refs:[{id:2,i:0},{id:2,i:1}]},
+  {id:++S.n,type:"rafter",params:{},guide:[[0,0],[8000,0]]},{id:++S.n,type:"rafter",params:{},guide:[[8000,6000],[0,6000]]});
+ const A=(sym,on)=>S.elements.push({id:++S.n,type:"ann",sym,on,off:[0,0],params:{},guide:[]});
+ S.elements.push({id:++S.n,type:"room",params:{name:"Salon",num:1},guide:[[210,210],[7790,210],[7790,5790],[210,5790]]}); A("roomtag",S.n);
+ S.elements.filter(e=>e.type==="window"||e.type==="door").forEach(e=>A("winmark",e.id)); A("slope",S.elements.find(e=>e.type==="roof").id); S.elements[S.elements.length-1].off=[0,-1800];
+ sel=null; hist=[];hi=-1; commit(); }
+$("#perf").onclick=runPerf;
+$("#lbl").onclick=e=>{showLbl=!showLbl;e.target.classList.toggle("on",showLbl);annot()};
+$("#undo").onclick=()=>restore(hi-1); $("#redo").onclick=()=>restore(hi+1); $("#demo").onclick=demo;
+$("#clr").onclick=()=>{S={n:0,types:DEFAULT_TYPES(),elements:[]};sel=null;commit()};
+$("#copy").onclick=()=>{try{navigator.clipboard.writeText(JSON.stringify(S,null,1));$("#hud").textContent="Skopiowano JSON dokumentu."}catch(e){$("#hud").textContent="Schowek niedostępny."}};
+(function init(){ let saved=null; try{saved=localStorage.getItem("bim-next")}catch(e){}
+ if(saved){try{S=JSON.parse(saved);hist=[saved];hi=0;refresh()}catch(e){demo()}} else demo();
+ tools(); hud(); setView("3d"); try{const sv=JSON.parse(localStorage.getItem('bim-perf')||'null'); if(sv&&sv.length)showPerf(sv,'Zapisany wynik poprzedniego testu (jeśli strona się zawiesiła, to ostatni ukończony rozmiar).')}catch(e){} (function loop(){ if(dirty){draw();dirty=false} requestAnimationFrame(loop) })(); })();
+</script></body></html>
